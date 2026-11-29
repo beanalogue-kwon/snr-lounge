@@ -392,7 +392,7 @@ a:hover{text-decoration:underline}
 <body>
   <div id="root"></div>
   <script>
-    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkufsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.1.0"};
+    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.1.0"};
   </script>
   <script>
 /* S&R Lounge — client */
@@ -478,7 +478,7 @@ a:hover{text-decoration:underline}
         var res = parseRes(text);
         if (!res) { reject(new Error('서버 응답을 읽지 못했습니다.')); return; }
         resolve(res);
-      }).catch(function (err) { clearTimeout(timer); reject(err); });
+      }).catch(function (err) { clearTimeout(timer); try { window.__lastApiError = String((err && err.message) || err); } catch (e) {} reject(err); });
     });
   }
 
