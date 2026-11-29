@@ -751,7 +751,7 @@ a:hover{text-decoration:underline}
   function composerHTML() {
     var ch = S.composer.channel;
     var chips = [['research', '💡 연구·아이디어'], ['paper', '📄 문건·논문'], ['lounge', '☕ 잡담·라운지']].map(function (c) {
-      return '<button class="ch-chip' + (ch === c[0] ? ' on' : '') + '" data-act="ch" data-v="' + c[0] + '">' + c[1] + '</button>';
+      return '<button class="ch-chip' + (ch === c[0] ? ' on' : '') + '" data-act="comp-ch" data-v="' + c[0] + '">' + c[1] + '</button>';
     }).join('');
     var atts = S.composer.atts.map(function (a, i) {
       var thumb = a.mimeType && a.mimeType.indexOf('image/') === 0
@@ -1002,6 +1002,7 @@ a:hover{text-decoration:underline}
     var v = t.getAttribute('data-v');
 
     if (act === 'theme') { applyTheme(S.theme === 'dark' ? 'light' : 'dark'); return; }
+    if (act === 'comp-ch') { S.composer.channel = v; refreshComposer(); return; }
     if (act === 'ch') { S.filter = v; S.tagFilter = ''; renderLeft(); renderMobile(); renderFeed(); if (window.innerWidth < 860) window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (act === 'tag') { S.tagFilter = S.tagFilter === v ? '' : v; renderLeft(); renderFeed(); return; }
     if (act === 'sort') { S.sort = v; $all('.sort-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); }); renderFeed(); return; }
