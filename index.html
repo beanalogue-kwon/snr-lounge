@@ -1147,6 +1147,7 @@ a:hover{text-decoration:underline}
       }
       var idx = S.posts.findIndex(function (p) { return p.id === tempId; });
       if (idx >= 0) S.posts[idx] = res.post;
+      else if (!S.posts.some(function (p) { return p.id === res.post.id; })) S.posts.unshift(res.post);
       renderFeed();
       renderRight();
       if (wantBots && res.botPlan && res.botPlan.length) runBots(res.post.id, res.botPlan);
@@ -1219,15 +1220,20 @@ a:hover{text-decoration:underline}
     p.commentCount = p.comments.length;
     S.drafts[postId] = '';
     S.openThreads[postId] = true;
+    S.busy.comment = true;
     renderFeed();
 
     api('apiAddComment', S.session, { postId: postId, body: body }).then(function (res) {
+      S.busy.comment = false;
       if (!res || !res.ok) { toast((res && res.error) || '댓글을 등록하지 못했습니다.', true); return; }
-      var i = p.comments.findIndex(function (c) { return c.id === temp.id; });
-      if (i >= 0) p.comments[i] = res.comment;
+      var target = findPost(postId) || p;
+      var i = target.comments.findIndex(function (c) { return c.id === temp.id; });
+      if (i >= 0) target.comments[i] = res.comment;
+      else if (!target.comments.some(function (c) { return c.id === res.comment.id; })) target.comments.push(res.comment);
       renderFeed();
       if (res.botPlan && res.botPlan.length && S.composer.botAuto) runBots(postId, res.botPlan);
     }).catch(function () {
+      S.busy.comment = false;
       toast('댓글을 등록하지 못했습니다.', true);
     });
   }
@@ -1566,6 +1572,7 @@ a:hover{text-decoration:underline}
     S.polling = setInterval(function () {
       if (document.hidden || S.modal) return;
       if (Object.keys(S.typing).length) return;
+      if (S.busy.post || S.busy.comment) return;
       if (Object.keys(S.debate).some(function (k) { return S.debate[k].running; })) return;
       api('apiFeed', S.session).then(function (res) {
         if (!res || !res.ok) return;
