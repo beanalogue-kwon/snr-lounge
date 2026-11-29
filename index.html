@@ -407,7 +407,7 @@ a:hover{text-decoration:underline}
     posts: [], tags: [], members: [], counts: {},
     filter: 'all', tagFilter: '', query: '', sort: 'new',
     theme: 'light', ready: false, polling: null,
-    composer: { channel: 'research', botAuto: true, debate: false, atts: [] },
+    composer: { channel: 'research', botAuto: true, debate: true, atts: [] },
     openThreads: {}, drafts: {}, typing: {}, debate: {},
     authMode: 'join', admin: null, modal: null, busy: {}
   };
@@ -768,8 +768,7 @@ a:hover{text-decoration:underline}
       '<div class="att-list" id="attList">' + atts + '</div>' +
       '<div class="composer-foot">' +
       '<button class="tool" data-act="attach" title="PDF·이미지 첨부">📎 파일</button>' +
-      '<button class="tool' + (S.composer.botAuto ? ' on' : '') + '" data-act="toggle-bots" title="채널에 맞는 봇이 첫 댓글을 답니다">🤖 봇 자동 반응</button>' +
-      '<button class="tool' + (S.composer.debate ? ' on' : '') + '" data-act="toggle-debate" title="봇들끼리 대화를 이어갑니다">🗣️ 봇 토론</button>' +
+      '<button class="tool' + (S.composer.botAuto ? ' on' : '') + '" data-act="toggle-bots" title="글을 올리면 봇들이 첫 반응부터 합의·자연마무리까지 자동으로 이어서 대화합니다. 끄면 봇이 자동으로 달지 않고, 글 아래 🤖 봇 토론 버튼으로 직접 시작할 수 있습니다.">🤖 봇 자동 참여 · 합의까지</button>' +
       '<button class="btn-primary" data-act="post" id="postBtn">게시</button>' +
       '</div>' +
       '<input type="file" id="fileInput" multiple accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt,.md,.zip" class="hidden">' +
@@ -1008,8 +1007,7 @@ a:hover{text-decoration:underline}
     if (act === 'sort') { S.sort = v; $all('.sort-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); }); renderFeed(); return; }
     if (act === 'attach') { var fi = $('#fileInput'); if (fi) fi.click(); return; }
     if (act === 'rm-att') { S.composer.atts.splice(Number(t.getAttribute('data-i')), 1); refreshComposer(); return; }
-    if (act === 'toggle-bots') { S.composer.botAuto = !S.composer.botAuto; refreshComposer(); return; }
-    if (act === 'toggle-debate') { S.composer.debate = !S.composer.debate; refreshComposer(); return; }
+    if (act === 'toggle-bots') { var botsOn = !S.composer.botAuto; S.composer.botAuto = botsOn; S.composer.debate = botsOn; refreshComposer(); return; }
     if (act === 'post') { submitPost(); return; }
     if (act === 'like') { toggleLike(id); return; }
     if (act === 'bookmark') { toggleBookmark(id); return; }
@@ -1133,7 +1131,7 @@ a:hover{text-decoration:underline}
     S.composer.atts = [];
     refreshComposer();
     renderFeed();
-    var wantDebate = S.composer.debate, wantBots = S.composer.botAuto;
+    var wantBots = S.composer.botAuto, wantDebate = S.composer.debate && wantBots;
 
     api('apiCreatePost', S.session, {
       body: body, channel: S.composer.channel,
@@ -1151,8 +1149,14 @@ a:hover{text-decoration:underline}
       else if (!S.posts.some(function (p) { return p.id === res.post.id; })) S.posts.unshift(res.post);
       renderFeed();
       renderRight();
-      if (wantBots && res.botPlan && res.botPlan.length) runBots(res.post.id, res.botPlan);
-      if (wantDebate) setTimeout(function () { startDebate(res.post.id); }, 200);
+      if (wantBots && res.botPlan && res.botPlan.length) {
+        // 첫 반응(runBots)이 끝난 뒤에 토론을 시작한다 — 두 요청이 겹쳐 같은 턴이 중복되지 않도록.
+        runBots(res.post.id, res.botPlan).then(function () {
+          if (wantDebate) startDebate(res.post.id);
+        });
+      } else if (wantDebate) {
+        startDebate(res.post.id);
+      }
     }).catch(function () {
       S.busy.post = false;
       temp.failed = true; temp.pending = false;
@@ -1162,10 +1166,11 @@ a:hover{text-decoration:underline}
   }
 
   function runBots(postId, targets) {
-    if (!targets || !targets.length) return;
+    if (!targets || !targets.length) return Promise.resolve();
+    if (S.debate[postId] && S.debate[postId].running) return Promise.resolve(); /* 토론 중에는 끼어들지 않는다 */
     S.typing[postId] = targets.map(function (id) { return (botMeta(id) || {}).name || id; });
     renderFeed();
-    api('apiBotReply', S.session, { postId: postId, targets: targets }).then(function (res) {
+    return api('apiBotReply', S.session, { postId: postId, targets: targets }).then(function (res) {
       delete S.typing[postId];
       var p = findPost(postId);
       if (res && res.ok && p) {
@@ -1243,6 +1248,7 @@ a:hover{text-decoration:underline}
   function startDebate(postId) {
     var d = S.debate[postId] || (S.debate[postId] = {});
     if (d.running) return;
+    if (S.typing[postId]) return; /* 첫 반응이 아직 진행 중이면 겹치지 않게 양보한다 */
     d.running = true; d.turns = 0; d.endReason = '';
     S.openThreads[postId] = true;
     renderFeed();
