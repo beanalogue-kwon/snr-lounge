@@ -815,7 +815,7 @@ a:hover{text-decoration:underline}
   .stage-ico{width:24px;height:22px;font-size:11px}
   .stage-title{gap:5px}
   .stage-board{left:5%;right:5%;top:5%;width:auto;max-height:88%;overflow:auto;font-size:10px}
-  .sb-bubble.bubble-long{max-width:148px}
+  .sb-bubble.bubble-long{max-width:162px}
   .post-actions .act.theater .lbl{display:none}
   .post-actions .act.theater .lbl-s{display:inline}
   .theater-bar{font-size:11px;padding:5px 9px 7px}
@@ -1896,7 +1896,7 @@ a:hover{text-decoration:underline}
   function theaterClip(text) {
     var s = String(text || '').replace(/@(프로피|스파크|소마리|이륙이)/g, '').replace(/\s+/g, ' ').trim();
     /* 모바일 스테이지는 좁아서 한 줄이 길면 말풍선이 화면을 넘는다 — 화면 폭에 맞춰 자른다. */
-    var cap = (window.innerWidth < 700) ? 52 : 96;
+    var cap = (window.innerWidth < 700) ? 38 : 96;
     if (s.length > cap) s = s.slice(0, cap).replace(/[\s,.;:!?~]+$/, '') + '…';
     return s;
   }
@@ -1977,7 +1977,7 @@ a:hover{text-decoration:underline}
       var who = cur.querySelector('.sb-who');
       if (who) who.textContent = line.name || '';
       var bub = cur.querySelector('.sb-bubble');
-      if (bub) bub.classList.toggle('bubble-long', String(line.text || '').length > 60);
+      if (bub) bub.classList.add('bubble-long');
     }
     stageMood(line.id, 'happy', 2500);
     S.stage.say[line.id] = { text: theaterClip(line.text), until: now + 2150 };
