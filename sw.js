@@ -4,7 +4,7 @@
  * - Apps Script(/exec) 등 외부 출처 요청은 fetch 핸들러에서 그대로 통과시킨다(가로채지 않음).
  * - 새 배포(sw.js 바이트 변경) 시 skipWaiting + clients.claim 으로 즉시 교체한다.
  */
-var VERSION = '8d2b76eb';
+var VERSION = '5796ab7f';
 var CACHE = 'snr-lounge-' + VERSION;
 var SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './assets/bot-iruki.png', './assets/bot-profi.png', './assets/bot-somari.png', './assets/bot-spark.png', './assets/lounge-bg.png', './assets/user-avatar.png'];
 

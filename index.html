@@ -470,19 +470,21 @@ a:hover{text-decoration:underline}
 }
 .sa-tag{
   position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);white-space:nowrap;
-  font-size:9.5px;line-height:1.55;color:#3E2F1C;background:rgba(255,248,232,.9);border:1px solid rgba(120,90,50,.3);
-  border-radius:7px;padding:0 5px;transition:opacity .15s
+  font-size:9.5px;line-height:1.55;color:#3E2F1C;background:rgba(255,248,232,.94);border:1px solid rgba(120,90,50,.3);
+  border-radius:7px;padding:0 5px;opacity:0;transition:opacity .15s;pointer-events:none;z-index:7
 }
+.stage-actor:hover .sa-tag,.stage-actor:focus-visible .sa-tag{opacity:1}
 .stage-actor.has-bubble .sa-tag{opacity:0}
 
 /* 말풍선 — 꼬리 달린 한글 말풍선 */
 .sb-bubble{
   position:absolute;left:50%;bottom:calc(100% + 15px);transform:translateX(-50%);z-index:8;display:none;
-  align-items:center;gap:3px;max-width:190px;padding:5px 10px 6px;border-radius:12px;
+  flex-direction:column;gap:1px;width:max-content;max-width:200px;padding:5px 10px 6px;border-radius:12px;
   background:#FFFDF6;color:#223030;border:1.5px solid #3A2C1B;box-shadow:0 3px 0 rgba(58,44,27,.16);
-  font-size:10.5px;line-height:1.42;text-align:center;white-space:normal;word-break:keep-all;letter-spacing:-.1px
+  font-size:10.5px;line-height:1.42;text-align:left;white-space:normal;word-break:keep-all;letter-spacing:-.1px
 }
-.stage-actor.has-bubble .sb-bubble{display:inline-flex;animation:sbIn .16s ease both}
+.sb-who{font-size:9px;font-weight:800;color:#9A6420;letter-spacing:-.1px;line-height:1.3}
+.stage-actor.has-bubble .sb-bubble{display:flex;animation:sbIn .16s ease both}
 .sb-bubble::after{
   content:'';position:absolute;left:50%;bottom:-6px;margin-left:-5px;width:9px;height:9px;
   background:#FFFDF6;border-right:1.5px solid #3A2C1B;border-bottom:1.5px solid #3A2C1B;transform:rotate(45deg)
@@ -535,7 +537,7 @@ a:hover{text-decoration:underline}
 .cp-head{
   position:relative;height:104px;border-bottom:2px solid var(--cp-ink);overflow:hidden;
   background-image:url(assets/lounge-bg.png);background-size:100% auto;background-repeat:no-repeat;
-  background-position:12% bottom;image-rendering:pixelated
+  background-position:12% 62%;image-rendering:pixelated
 }
 .cp-head::after{
   content:'';position:absolute;inset:0;
@@ -549,7 +551,7 @@ a:hover{text-decoration:underline}
 }
 .cp-ch{position:absolute;left:74px;bottom:12px;z-index:3;font-size:10.5px;color:#4A3A24;font-weight:600}
 [data-theme="dark"] .cp-ch{color:#D8CBAE}
-.cp-time{position:absolute;right:10px;top:8px;z-index:3;font-size:10px;color:#4A3A24;background:rgba(255,253,246,.82);border-radius:999px;padding:0 7px}
+.cp-time{position:absolute;left:10px;top:8px;z-index:3;font-size:10px;color:#4A3A24;background:rgba(255,253,246,.82);border-radius:999px;padding:0 7px}
 [data-theme="dark"] .cp-time{color:#D8CBAE;background:rgba(10,20,22,.6)}
 .cp-hero{position:absolute;right:14px;bottom:-8px;z-index:2;height:112px;width:auto;filter:drop-shadow(0 4px 4px rgba(60,40,20,.28))}
 .cp-body{
@@ -1113,7 +1115,7 @@ a:hover{text-decoration:underline}
         '<span class="sa-wrap"><img class="sa-art" src="' + esc(spriteFor(b.id)) + '" alt="" draggable="false"' +
         ' onerror="this.classList.add(\'sa-broken\')"><span class="sa-fallback" style="color:' + esc(b.color || '#1C6A66') + '">' + esc(b.emoji || '🤖') + '</span></span>' +
         '<span class="sa-tag">' + esc(b.emoji || '') + ' ' + esc(b.name) + '</span>' +
-        '<span class="sb-bubble bub-tail"><span class="sb-text"></span></span>' +
+'<span class="sb-bubble bub-tail"><b class="sb-who">' + esc(b.name) + '</b><span class="sb-text"></span></span>' +
         '<span class="sa-spark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
         '</button>';
     }).join('');
@@ -1124,7 +1126,7 @@ a:hover{text-decoration:underline}
         '<span class="sa-wrap"><img class="sa-art" src="' + SPRITE_USER + '" alt="" draggable="false"' +
         ' onerror="this.classList.add(\'sa-broken\')"><span class="sa-fallback">🙂</span></span>' +
         '<span class="sa-tag">나 · ' + esc(S.user.nickname) + '</span>' +
-        '<span class="sb-bubble bub-tail"><span class="sb-text"></span></span>' +
+'<span class="sb-bubble bub-tail"><b class="sb-who">나</b><span class="sb-text"></span></span>' +
         '<span class="sa-spark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
         '</button>'
       : '';
@@ -1590,6 +1592,16 @@ a:hover{text-decoration:underline}
       : '';
   }
 
+  /* 본문에 이미 써 있는 해시태그는 말풍선 아래에 또 붙이지 않는다. */
+  function comicTagsHTML(p) {
+    var body = String(p.body || '');
+    return (p.tags || []).filter(function (t) {
+      return body.indexOf('#' + t) < 0;
+    }).map(function (t) {
+      return '<span class="t" data-act="tag" data-v="' + esc(t) + '">#' + esc(t) + '</span>';
+    }).join('');
+  }
+
   function comicHTML(p, idx) {
     if (S.editing[p.id]) return postHTML(p);
     var pending = String(p.id).indexOf('tmp') === 0;
@@ -1611,9 +1623,7 @@ a:hover{text-decoration:underline}
       '<b class="cp-who">' + esc(comicWho(p)) + '</b>' +
       (botAuthor ? '<span class="cp-badge">BOT</span>' : (p.authorRole ? '<span class="cp-role">' + esc(p.authorRole) + '</span>' : '')) +
       '<div class="cp-text">' + fmtBody(p.body) + '</div>' +
-      ((p.tags || []).length ? '<div class="cp-tags">' + p.tags.map(function (t) {
-        return '<span class="t" data-act="tag" data-v="' + esc(t) + '">#' + esc(t) + '</span>';
-      }).join('') + '</div>' : '') +
+      (comicTagsHTML(p) ? '<div class="cp-tags">' + comicTagsHTML(p) + '</div>' : '') +
       '</div></div>';
 
     var photos = (p.attachments || []).map(function (a) {
