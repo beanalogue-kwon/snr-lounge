@@ -830,7 +830,7 @@ a:hover{text-decoration:underline}
 <body>
   <div id="root"></div>
   <script>
-    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.1.6"};
+    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.2.0"};
   </script>
   <script>
 /* S&R Lounge — client */
@@ -1483,7 +1483,7 @@ a:hover{text-decoration:underline}
     sndfx('zone');
   }
 
-  /* 쓰다듬기 — 1.9초 안에 3번 누르면 하트가 피어오른다 */
+  /* 쓰다듬기 — 3.2초 안에 3번 누르면 연타로 보고 하트가 피어오른다(터치 연타 여유) */
   var STAGE_PET = {
     profi: ['❤️ 흠, 기분 좋군요.', '✨ 제 표본이 더 잘 보입니다.', '🌿 고맙습니다, 잘 지내요.'],
     spark: ['❤️ 헤헤, 간지러워요!', '⚡ 충전 완료! 힘이 솟아요!', '✨ 더 쓰다듬어 주세요…'],
@@ -1492,7 +1492,7 @@ a:hover{text-decoration:underline}
   };
   function stagePet(id) {
     var now = Date.now();
-    var arr = (S.stage.pet[id] || []).filter(function (t) { return now - t < 1900; });
+    var arr = (S.stage.pet[id] || []).filter(function (t) { return now - t < 3200; });
     arr.push(now);
     S.stage.pet[id] = arr;
     if (arr.length < 3) return false;
@@ -2012,7 +2012,7 @@ a:hover{text-decoration:underline}
       }
     }
     THEATER.seq = []; THEATER.ids = []; THEATER.step = 0; THEATER.postId = ''; THEATER.total = 0; THEATER.cut = false;
-    if (!silent && wasActive) toast('재연을 중지했습니다.');
+    if (!silent && wasActive && !natural) toast('재연을 중지했습니다.');
     stageRefresh();
   }
 
