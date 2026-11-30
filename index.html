@@ -12,6 +12,16 @@
   <meta name="format-detection" content="telephone=no">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231C6A66'/%3E%3Ctext x='32' y='43' font-size='28' font-family='sans-serif' font-weight='700' fill='%23f6f4ef' text-anchor='middle'%3ES%26R%3C/text%3E%3C/svg%3E">
   <title>S&amp;R Lounge · S&amp;R Lab</title>
+  <script>
+    /* 클라이언트 예외 수집 — 외부로 보내지 않고 이 창 안(window.__errs)에만 남긴다 */
+    window.__errs = [];
+    window.addEventListener('error', function (e) {
+      try { window.__errs.push(String((e && e.message) || e)); } catch (x) {}
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      try { window.__errs.push('promise: ' + String((e.reason && e.reason.message) || e.reason)); } catch (x) {}
+    });
+  </script>
   <style>
 /* S&R Lounge — S&R Lab 전용 SNS */
 *,*::before,*::after{box-sizing:border-box}
@@ -680,6 +690,138 @@ a:hover{text-decoration:underline}
   .post-actions .act.notion .lbl{display:none}
 }
 
+/* ---------------------------------------------------------- 스테이지 v2 — 표정·존·극장·조명·현황판·효과음 */
+.stage-tools{display:flex;align-items:center;gap:4px;flex:none}
+.stage-ico{
+  width:26px;height:24px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);
+  font-size:12px;line-height:1;display:grid;place-items:center;transition:.15s
+}
+.stage-ico:hover{border-color:var(--line-2);background:var(--surface)}
+.stage-ico.on{background:var(--accent-soft);border-color:transparent}
+.stage-ico.fixed{box-shadow:inset 0 0 0 1.5px var(--accent-2)}
+
+/* 낮/밤 조명 오버레이 */
+.stage-light{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .9s ease}
+.stage-room.light-day .stage-light{
+  opacity:1;
+  background:
+    linear-gradient(202deg,rgba(255,240,190,.44),rgba(255,224,150,.16) 42%,rgba(255,255,255,0) 72%),
+    radial-gradient(52% 44% at 84% 6%,rgba(255,248,206,.55),rgba(255,248,206,0) 72%)
+}
+.stage-room.light-night .stage-light{
+  opacity:1;
+  background:
+    radial-gradient(30% 34% at 30% 11%,rgba(255,206,120,.42),rgba(255,206,120,0) 70%),
+    linear-gradient(180deg,rgba(18,28,66,.40),rgba(10,18,42,.50) 58%,rgba(6,12,30,.56))
+}
+.stage-room.light-night .stage-art{filter:brightness(.9) saturate(.88)}
+
+/* 벽면 현황판 핫스팟(배경의 액자 위치) + 팝오버 */
+.stage-hot{
+  position:absolute;left:58.3%;top:13.2%;width:6%;height:12%;z-index:22;
+  border-radius:4px;background:transparent;border:0;cursor:pointer;transition:box-shadow .18s,background .18s
+}
+.stage-hot:hover,.stage-hot:focus-visible{background:rgba(255,246,205,.2);box-shadow:0 0 0 2px rgba(255,236,170,.95),0 0 14px rgba(255,214,120,.8);outline:none}
+.stage-board{
+  position:absolute;right:2.5%;top:6%;z-index:60;width:min(240px,64%);
+  background:rgba(255,253,246,.97);color:#223030;border:1.5px solid #3A2C1B;border-radius:12px;
+  padding:8px 10px 9px;box-shadow:0 10px 22px -10px rgba(40,28,12,.7);
+  font-size:10.5px;line-height:1.45;animation:sbIn .16s ease both
+}
+.stage-board[hidden]{display:none}
+.sbd-head{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.sbd-head b{font-size:11px;color:#6B4A18;letter-spacing:-.1px}
+.sbd-x{margin-left:auto;color:#7A6748;font-size:10px;padding:0 3px;border-radius:4px;line-height:1.4}
+.sbd-x:hover{background:rgba(120,90,50,.14)}
+.sbd-row{display:flex;justify-content:space-between;gap:8px;padding:1.5px 0;color:#4A3A24}
+.sbd-row b{color:#1F2B2B;font-weight:700}
+.sbd-bar{height:4px;border-radius:3px;background:rgba(120,95,60,.18);margin:5px 0 1px;overflow:hidden}
+.sbd-bar i{display:block;height:100%;background:linear-gradient(90deg,#E0A94A,#8CCBB5);border-radius:3px;transition:width .4s ease}
+.sbd-foot{margin:5px 0 0;font-size:9.5px;color:#8A7A5E}
+
+/* 미니 이펙트 — 김·책·z·햇살·하트·반짝 */
+.sa-fx{position:absolute;left:0;right:0;bottom:10%;height:62%;pointer-events:none;z-index:9;overflow:visible}
+.sa-fx i{position:absolute;left:50%;bottom:0;font-style:normal;font-size:9px;line-height:1;opacity:0}
+.sa-fx.fx-steam i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 4px rgba(255,255,255,.8);animation:fxSteam 1.7s ease-out infinite}
+.sa-fx.fx-steam i:nth-child(1){margin-left:-6px}
+.sa-fx.fx-steam i:nth-child(2){margin-left:2px;animation-delay:.45s}
+.sa-fx.fx-steam i:nth-child(3){margin-left:-2px;animation-delay:.9s}
+.sa-fx.fx-steam i:nth-child(4){margin-left:6px;animation-delay:1.3s}
+.sa-fx.fx-book i::before{content:'📖'}
+.sa-fx.fx-book i{font-size:8px;animation:fxRise 1.9s ease-out infinite}
+.sa-fx.fx-book i:nth-child(1){margin-left:-3px}
+.sa-fx.fx-book i:nth-child(2){margin-left:5px;animation-delay:.6s;font-size:7px}
+.sa-fx.fx-book i:nth-child(3){margin-left:1px;animation-delay:1.2s}
+.sa-fx.fx-book i:nth-child(4){display:none}
+.sa-fx.fx-zzz i{font-size:9px;font-weight:800;color:#FFF6DC;text-shadow:0 1px 2px rgba(40,28,12,.6);animation:fxRise 2.4s ease-out infinite}
+.sa-fx.fx-zzz i::before{content:'z'}
+.sa-fx.fx-zzz i:nth-child(1){margin-left:2px}
+.sa-fx.fx-zzz i:nth-child(2){margin-left:7px;animation-delay:.8s;font-size:8px}
+.sa-fx.fx-zzz i:nth-child(3){margin-left:12px;animation-delay:1.6s;font-size:7px}
+.sa-fx.fx-zzz i:nth-child(4){display:none}
+.sa-fx.fx-sun i::before{content:'✨'}
+.sa-fx.fx-sun i{font-size:8px;animation:fxTwinkle 2.1s ease-in-out infinite}
+.sa-fx.fx-sun i:nth-child(1){margin-left:-12px;margin-bottom:16px}
+.sa-fx.fx-sun i:nth-child(2){margin-left:10px;margin-bottom:24px;animation-delay:.5s}
+.sa-fx.fx-sun i:nth-child(3){margin-left:-6px;margin-bottom:32px;animation-delay:1s;font-size:7px}
+.sa-fx.fx-sun i:nth-child(4){margin-left:14px;margin-bottom:8px;animation-delay:1.4s}
+.sa-fx.fx-heart i::before{content:'❤️'}
+.sa-fx.fx-heart i{font-size:9px;animation:fxRise 1.2s ease-out infinite}
+.sa-fx.fx-heart i:nth-child(1){margin-left:-10px}
+.sa-fx.fx-heart i:nth-child(2){margin-left:6px;animation-delay:.3s;font-size:8px}
+.sa-fx.fx-heart i:nth-child(3){margin-left:-2px;animation-delay:.6s}
+.sa-fx.fx-heart i:nth-child(4){margin-left:12px;animation-delay:.9s;font-size:7px}
+.sa-fx.fx-spark i::before{content:'✨'}
+.sa-fx.fx-spark i{font-size:9px;animation:fxTwinkle 1.3s ease-out infinite}
+.sa-fx.fx-spark i:nth-child(1){margin-left:-12px;margin-bottom:26px}
+.sa-fx.fx-spark i:nth-child(2){margin-left:12px;margin-bottom:30px;animation-delay:.25s}
+.sa-fx.fx-spark i:nth-child(3){margin-left:-4px;margin-bottom:38px;animation-delay:.5s;font-size:7px}
+.sa-fx.fx-spark i:nth-child(4){margin-left:8px;margin-bottom:18px;animation-delay:.7s}
+@keyframes fxRise{0%{opacity:0;transform:translate(-50%,0) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px) scale(1.1)}}
+@keyframes fxSteam{0%{opacity:0;transform:translate(-50%,0) scale(.6)}28%{opacity:.9}100%{opacity:0;transform:translate(-50%,-24px) scale(1.7)}}
+@keyframes fxTwinkle{0%,100%{opacity:0;transform:translate(-50%,0) scale(.5)}50%{opacity:1;transform:translate(-50%,-5px) scale(1.15)}}
+
+/* 캐릭터 상태 표정 연동 애니메이션 */
+.stage-actor.at-zone .sa-art{animation:zoneIdle 1.9s ease-in-out infinite}
+.stage-actor.cheer .sa-art{animation:cheerHop .5s ease 2}
+.stage-actor.petted .sa-art{animation:cheerHop .45s ease 2}
+.stage-actor.talking .sa-art{animation:talkBob .8s ease-in-out infinite}
+@keyframes zoneIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes cheerHop{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-12px) scale(1.06)}}
+@keyframes talkBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.sb-bubble.bubble-long{max-width:272px}
+
+/* 토론 미니 극장 진행 바 */
+.theater-bar{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:6px 11px 8px;border-top:1px dashed var(--line);
+  font-size:11.5px;color:var(--text-2);background:var(--surface-2)
+}
+.theater-bar[hidden]{display:none}
+.theater-bar .tb-lbl{font-weight:650;color:var(--text);letter-spacing:-.1px}
+.theater-bar .tb-lbl.done{color:var(--accent)}
+.theater-bar .tb-who{color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
+.theater-bar .tb-stop{
+  margin-left:auto;font-size:11px;color:var(--rose);border:1px solid var(--line);
+  border-radius:999px;padding:3px 11px;background:var(--surface)
+}
+.theater-bar .tb-stop:hover{border-color:var(--rose)}
+.act.theater{color:var(--text-2)}
+.act.theater:hover{color:var(--accent);background:var(--accent-soft)}
+.act.theater .lbl-s{display:none}
+
+@media (max-width:700px){
+  .stage-tools{gap:3px}
+  .stage-ico{width:24px;height:22px;font-size:11px}
+  .stage-title{gap:5px}
+  .stage-board{left:5%;right:5%;top:5%;width:auto;max-height:88%;overflow:auto;font-size:10px}
+  .sb-bubble.bubble-long{max-width:148px}
+  .post-actions .act.theater .lbl{display:none}
+  .post-actions .act.theater .lbl-s{display:inline}
+  .theater-bar{font-size:11px;padding:5px 9px 7px}
+  .theater-bar .tb-who{max-width:90px}
+}
+
   </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-180.png">
@@ -706,7 +848,7 @@ a:hover{text-decoration:underline}
     composer: { channel: 'research', botAuto: true, debate: true, atts: [] },
     openThreads: {}, drafts: {}, typing: {}, debate: {},
     editing: {}, reactBar: {}, menu: '', isAdmin: false, adminCode: '',
-    stage: { open: true, think: {}, say: {}, replyAt: {}, lastIdle: 0, lastWalk: 0, pos: {}, face: {}, meet: null, meetAt: 0, _wt: {}, _meT: 0 },
+    stage: { open: true, think: {}, say: {}, replyAt: {}, lastIdle: 0, lastWalk: 0, pos: {}, face: {}, mood: {}, step: {}, zoneAt: {}, zone: {}, pet: {}, greetAt: 0, pauseUntil: 0, meet: null, meetAt: 0, _wt: {}, _meT: 0, _moodT: {} }, board: '',
     view: 'text',
     authMode: 'join', admin: null, modal: null, busy: {}
   };
@@ -933,6 +1075,9 @@ a:hover{text-decoration:underline}
     try {
       if (localStorage.getItem('snrlounge.stage') === '0') S.stage.open = false;
       if (localStorage.getItem('snrlounge.view') === 'comic') S.view = 'comic';
+      SND.on = localStorage.getItem('snrlounge.sound') === '1';
+      var lm = localStorage.getItem('snrlounge.light');
+      if (lm === 'day' || lm === 'night' || lm === 'auto') LIGHT.mode = lm;
     } catch (e) {}
     document.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);
@@ -1082,6 +1227,85 @@ a:hover{text-decoration:underline}
   var SPRITE_USER = 'assets/user-avatar.png';
   var FLOOR = { x0: 9, x1: 91, y0: 69, y1: 91 };   /* 캐릭터 발끝이 움직일 수 있는 방 안 바닥 범위(%) */
 
+  /* 표정·걷기 프레임 — make_frames.py가 6포즈 시트에서 잘라 만든 {id}-{kind}.png
+   * 프리로드 결과(SPRITE_OK)에 없거나 실패면 기본 이미지로 조용히 폴백한다. */
+  var SPRITE_KINDS = ['walk1', 'walk2', 'happy', 'think', 'wow'];
+  var SPRITE_OK = {};
+
+  /* 가구 존 — 배경(lounge-bg.png)의 커피머신·책장·소파·창가 위치에 맞춘 좌표(%).
+   * 캐릭터가 존에 도착해 멈추면 그 자리 행동 말풍선 + 미니 이펙트가 뜬다. */
+  var ZONES = [
+    { id: 'coffee', x: 13.5, y: 80, mood: 'happy', say: '☕ 커피 내리는 중…', fx: 'steam' },
+    { id: 'books', x: 76, y: 85, mood: 'think', say: '📚 논문 뒤적이는 중', fx: 'book' },
+    { id: 'sofa', x: 47, y: 88, mood: 'happy', say: '🛋️ 잠깐 쉬는 중', fx: 'zzz' },
+    { id: 'window', x: 37, y: 76, mood: 'wow', say: '🌤️ 바깥 구경 중', fx: 'sun' }
+  ];
+
+  /* 낮/밤 조명 — auto는 KST 06~18시 낮, 그 밖은 밤. 버튼으로 낮/밤을 고정해 확인할 수 있다. */
+  var LIGHT = { mode: 'auto' };
+  function kstHour() { return new Date(Date.now() + 9 * 3600 * 1000).getUTCHours(); }
+  function lightState() {
+    if (LIGHT.mode === 'day' || LIGHT.mode === 'night') return LIGHT.mode;
+    var h = kstHour();
+    return (h >= 6 && h < 18) ? 'day' : 'night';
+  }
+
+  /* 8비트 효과음 — 기본 OFF. 켠 뒤부터 Web Audio로 짧은 사각파를 낸다. */
+  var SND = { on: false, ctx: null };
+  var SND_SEQ = {
+    click: [[660, 0, 0.05]],
+    hello: [[520, 0, 0.06], [780, 0.07, 0.07]],
+    heart: [[660, 0, 0.07], [880, 0.07, 0.07], [1180, 0.14, 0.09]],
+    react: [[880, 0, 0.06], [1320, 0.06, 0.09]],
+    theater: [[440, 0, 0.1], [660, 0.12, 0.1], [880, 0.24, 0.14]],
+    zone: [[392, 0, 0.06]],
+    walk: [[220, 0, 0.035]]
+  };
+  function sndCtx() {
+    if (!SND.on) return null;
+    if (!SND.ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { SND.ctx = new AC(); } catch (e) { return null; }
+    }
+    if (SND.ctx.state === 'suspended') { try { SND.ctx.resume(); } catch (e) {} }
+    return SND.ctx;
+  }
+  function tone(freq, delay, dur, vol) {
+    var ctx = sndCtx();
+    if (!ctx) return;
+    var t0 = ctx.currentTime + delay;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'square';
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol == null ? 0.045 : vol, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function sndfx(name) {
+    if (!SND.on) return;
+    var seq = SND_SEQ[name];
+    if (!seq) return;
+    seq.forEach(function (n) { tone(n[0], n[1], n[2], name === 'walk' ? 0.018 : 0.045); });
+  }
+  function soundToggle() {
+    SND.on = !SND.on;
+    try { localStorage.setItem('snrlounge.sound', SND.on ? '1' : '0'); } catch (e) {}
+    var b = $('#stageSnd');
+    if (b) {
+      b.textContent = SND.on ? '🔊' : '🔇';
+      b.title = SND.on ? '8비트 효과음 끄기' : '8비트 효과음 켜기';
+      b.classList.toggle('on', SND.on);
+      b.setAttribute('aria-pressed', SND.on ? 'true' : 'false');
+    }
+    if (SND.on) { sndfx('hello'); toast('8비트 효과음을 켰습니다.'); }
+  }
+
+  /* 토론 미니 극장 리플레이 상태 */
+  var THEATER = { active: false, postId: '', seq: [], step: 0, total: 0, timer: null, cut: false };
+
   var STAGE_IDLE = {
     profi: ['논문 읽는 중 📄', '리뷰 코멘트 정리 ✍️', '표본 수가 자꾸 신경 쓰이네 🤔', '커피 한 잔 ☕'],
     spark: ['데이터 뒤적이는 중 🔍', '아이디어 메모 폭발 중 ⚡', '야간 체온 생각 중 🌙', '갑자기 든 생각 📝'],
@@ -1098,6 +1322,7 @@ a:hover{text-decoration:underline}
 
   function spriteFor(id) { return SPRITE[id] || ''; }
   function stageActor(id) {
+    if (id === 'self') return document.querySelector('.stage-actor.self');
     return document.querySelector('.stage-actor[data-id="' + String(id).replace(/"/g, '') + '"]');
   }
 
@@ -1117,6 +1342,7 @@ a:hover{text-decoration:underline}
         '<span class="sa-tag">' + esc(b.emoji || '') + ' ' + esc(b.name) + '</span>' +
 '<span class="sb-bubble bub-tail"><b class="sb-who">' + esc(b.name) + '</b><span class="sb-text"></span></span>' +
         '<span class="sa-spark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+        '<span class="sa-fx" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
         '</button>';
     }).join('');
     var me = S.user
@@ -1128,23 +1354,202 @@ a:hover{text-decoration:underline}
         '<span class="sa-tag">나 · ' + esc(S.user.nickname) + '</span>' +
 '<span class="sb-bubble bub-tail"><b class="sb-who">나</b><span class="sb-text"></span></span>' +
         '<span class="sa-spark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+        '<span class="sa-fx" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
         '</button>'
       : '';
     return '<section class="stage' + (S.stage.open ? '' : ' closed') + '" id="stage" aria-label="S&amp;R 픽셀 라운지">' +
       '<div class="stage-head">' +
       '<span class="stage-title">🌿 S&amp;R 픽셀 라운지<em>봇들은 지금… · 캐릭터를 눌러 부를 수 있어요</em></span>' +
+      '<div class="stage-tools">' +
+      '<button class="stage-ico" id="stageSnd" data-act="stage-sound" title="8비트 효과음 켜기" aria-pressed="false">🔇</button>' +
+      '<button class="stage-ico" id="stageLight" data-act="stage-light" title="조명 자동 · 눌러서 낮/밤 고정">☀️</button>' +
       '<button class="stage-toggle" id="stageToggle" data-act="stage-toggle" aria-expanded="' + (S.stage.open ? 'true' : 'false') + '">' + (S.stage.open ? '접기' : '펼치기') + '</button>' +
+      '</div>' +
       '</div>' +
       '<div class="stage-body">' +
       '<div class="stage-room" id="stageRoom">' +
       '<img class="stage-art" src="assets/lounge-bg.png" alt="" width="800" height="330" draggable="false" onerror="this.style.display=\'none\'">' +
+      '<div class="stage-light" aria-hidden="true"></div>' +
       '<div class="stage-vignette" aria-hidden="true"></div>' +
+      '<button class="stage-hot" data-act="board" title="라운지 미니 현황판 — 오늘의 글·댓글·가장 활발한 봇" aria-label="라운지 미니 현황판"></button>' +
       (actors || '<span class="stage-empty">봇 정보를 불러오는 중…</span>') + me +
-      '</div></div></section>';
+      '<div class="stage-board" id="stageBoard" hidden></div>' +
+      '</div>' +
+      '<div class="theater-bar" id="theaterBar" hidden></div>' +
+      '</div></section>';
   }
 
   function stageClampX(x) { return Math.max(FLOOR.x0, Math.min(FLOOR.x1, x)); }
   function stageClampY(y) { return Math.max(FLOOR.y0, Math.min(FLOOR.y1, y)); }
+
+  /* ---------------------------------------------------------- 표정·걷기 프레임 */
+  function stageBaseSrc(id) { return id === 'self' ? SPRITE_USER : spriteFor(id); }
+  function frameSrc(id, kind) { return 'assets/' + (id === 'self' ? 'user' : id) + '-' + kind + '.png'; }
+  function stageFrameOk(src) { return SPRITE_OK[src] !== false; }
+
+  function stagePreloadFrames() {
+    ['profi', 'spark', 'somari', 'iruki', 'self'].forEach(function (id) {
+      SPRITE_KINDS.forEach(function (kind) {
+        var src = frameSrc(id, kind);
+        var img = new Image();
+        img.onload = function () { SPRITE_OK[src] = true; };
+        img.onerror = function () { SPRITE_OK[src] = false; };
+        img.src = src;
+      });
+    });
+  }
+
+  /* 지금 보여야 할 한 장: 걷는 중이면 2프레임 교차, 멈춰 있으면 기분(표정) 프레임, 아니면 기본 */
+  function stageApplyFrame(id) {
+    var el = stageActor(id);
+    if (!el) return;
+    var art = el.querySelector('.sa-art');
+    if (!art) return;
+    var src = stageBaseSrc(id);
+    if (el.classList.contains('walking')) {
+      var w = frameSrc(id, S.stage.step[id] ? 'walk2' : 'walk1');
+      if (stageFrameOk(w)) src = w;
+    } else if (S.stage.mood[id]) {
+      var f = frameSrc(id, S.stage.mood[id]);
+      if (stageFrameOk(f)) src = f;
+    }
+    if (art.getAttribute('src') !== src) art.setAttribute('src', src);
+  }
+
+  /* 기분(표정) 지정 — ms를 주면 그 시간 뒤 기본 표정으로 돌아온다 */
+  function stageMood(id, mood, ms) {
+    if (!id) return;
+    if (mood) S.stage.mood[id] = mood; else delete S.stage.mood[id];
+    stageApplyFrame(id);
+    if (mood && ms) {
+      clearTimeout(S.stage._moodT[id]);
+      S.stage._moodT[id] = setTimeout(function () {
+        if (S.stage.mood[id] === mood) { delete S.stage.mood[id]; stageApplyFrame(id); }
+      }, ms);
+    }
+  }
+
+  /* 미니 이펙트 — 김 모락 / 책 넘김 / 잠 z / 햇살 / 하트 / 반짝 */
+  function stageFx(id, fx, ms) {
+    var el = stageActor(id);
+    if (!el) return;
+    var box = el.querySelector('.sa-fx');
+    if (!box) return;
+    box.className = 'sa-fx';
+    if (!fx) return;
+    void box.offsetWidth;
+    box.className = 'sa-fx fx-' + fx;
+    setTimeout(function () {
+      if (box.className.indexOf('fx-' + fx) >= 0) box.className = 'sa-fx';
+    }, ms || 3800);
+  }
+
+  /* 가구 존 판정 — 도착 좌표가 존 반경 안이면 그 존의 행동을 한다 */
+  function zoneAt(x, y) {
+    var best = null, bd = 1e9;
+    ZONES.forEach(function (z) {
+      var dx = Math.abs(x - z.x), dy = Math.abs(y - z.y);
+      if (dx <= 8.5 && dy <= 5.5) {
+        var d = dx + dy * 0.6;
+        if (d < bd) { bd = d; best = z; }
+      }
+    });
+    return best;
+  }
+
+  function stageArrive(id) {
+    var p = S.stage.pos[id];
+    if (!p || THEATER.active) return;
+    if (S.stage.think[id]) return;
+    if (S.stage.meet && S.stage.meet.indexOf(id) >= 0) return;
+    var z = zoneAt(p.x, p.y);
+    if (!z) return;
+    var now = Date.now();
+    if (now - (S.stage.zoneAt[id] || 0) < 7000) return;
+    S.stage.zoneAt[id] = now;
+    S.stage.zone[id] = z.id;
+    stageMood(id, z.mood, 4800);
+    stageFx(id, z.fx, 4400);
+    stageSay(id, z.say, 4800);
+    var el = stageActor(id);
+    if (el) {
+      el.classList.add('at-zone');
+      setTimeout(function () {
+        var a = stageActor(id);
+        if (a) a.classList.remove('at-zone');
+        if (S.stage.zone[id] === z.id) delete S.stage.zone[id];
+      }, 4800);
+    }
+    sndfx('zone');
+  }
+
+  /* 쓰다듬기 — 1.9초 안에 3번 누르면 하트가 피어오른다 */
+  var STAGE_PET = {
+    profi: ['❤️ 흠, 기분 좋군요.', '✨ 제 표본이 더 잘 보입니다.', '🌿 고맙습니다, 잘 지내요.'],
+    spark: ['❤️ 헤헤, 간지러워요!', '⚡ 충전 완료! 힘이 솟아요!', '✨ 더 쓰다듬어 주세요…'],
+    somari: ['❤️ 앗, 정리가 안 되잖아요…', '📊 기분 지표 상승!', '✨ 고마워요, 힘이 나요.'],
+    iruki: ['❤️ 헤헤헤 좋아요!', '💛 또 해 주세요!', '✨ 간식도 주시면…?']
+  };
+  function stagePet(id) {
+    var now = Date.now();
+    var arr = (S.stage.pet[id] || []).filter(function (t) { return now - t < 1900; });
+    arr.push(now);
+    S.stage.pet[id] = arr;
+    if (arr.length < 3) return false;
+    S.stage.pet[id] = [];
+    stageFx(id, 'heart', 2800);
+    stageMood(id, 'happy', 3600);
+    var el = stageActor(id);
+    if (el) {
+      el.classList.remove('petted');
+      void el.offsetWidth;
+      el.classList.add('petted');
+      setTimeout(function () { var a = stageActor(id); if (a) a.classList.remove('petted'); }, 900);
+    }
+    sndfx('heart');
+    return true;
+  }
+
+  /* 낮/밤 조명 적용 + 헤더 버튼 표시 */
+  function applyLight() {
+    var room = $('#stageRoom');
+    var st = lightState();
+    if (room) {
+      if (S._lightState !== st || room.className.indexOf('light-' + st) < 0) {
+        room.classList.toggle('light-day', st === 'day');
+        room.classList.toggle('light-night', st === 'night');
+      }
+    }
+    if (S._lightState !== st) S._lightState = st;
+    var b = $('#stageLight');
+    if (b) {
+      var label = st === 'day' ? '☀️' : '🌙';
+      if (b.textContent !== label) b.textContent = label;
+      b.title = '조명 ' + (LIGHT.mode === 'auto' ? '자동(시간대)' : (LIGHT.mode === 'day' ? '낮 고정' : '밤 고정')) + ' · 눌러서 바꾸기';
+      b.classList.toggle('fixed', LIGHT.mode !== 'auto');
+    }
+  }
+  function lightCycle() {
+    LIGHT.mode = LIGHT.mode === 'auto' ? 'day' : (LIGHT.mode === 'day' ? 'night' : 'auto');
+    try { localStorage.setItem('snrlounge.light', LIGHT.mode); } catch (e) {}
+    applyLight();
+    toast('조명: ' + ({ auto: '자동(시간대)', day: '낮 고정', night: '밤 고정' })[LIGHT.mode]);
+  }
+
+  /* 걷기 2프레임 교차 — 240ms마다 한 번, 걷는 캐릭터만 */
+  function stageStepTick() {
+    if (document.hidden) return;
+    var anyWalk = false;
+    ['profi', 'spark', 'somari', 'iruki', 'self'].forEach(function (id) {
+      var el = stageActor(id);
+      if (!el || !el.classList.contains('walking')) return;
+      anyWalk = true;
+      S.stage.step[id] = !S.stage.step[id];
+      stageApplyFrame(id);
+    });
+    var now = Date.now();
+    if (anyWalk && now - (S._walkSnd || 0) > 1500) { S._walkSnd = now; sndfx('walk'); }
+  }
 
   /* 좌표 이동 — 거리에 따라 transition 길이를 정하고, 좌우로 갈 때 진행 방향으로 뒤집는다. */
   function stagePlace(id, x, y, opt) {
@@ -1171,6 +1576,8 @@ a:hover{text-decoration:underline}
       S.stage._wt[id] = setTimeout(function () {
         var a = stageActor(id);
         if (a) a.classList.remove('walking');
+        stageApplyFrame(id);
+        stageArrive(id);
       }, dur * 1000);
     }
     S.stage.pos[id] = { x: x, y: y };
@@ -1178,7 +1585,7 @@ a:hover{text-decoration:underline}
 
   /* 관련 봇들이 가운데로 모여 서로 마주 보게 한다. */
   function stageGather(ids) {
-    ids = (ids || []).filter(function (id, i, a) { return !!id && !!spriteFor(id) && a.indexOf(id) === i; });
+    ids = (ids || []).filter(function (id, i, a) { return !!id && (id === 'self' || !!spriteFor(id)) && a.indexOf(id) === i; });
     if (!ids.length) return;
     var sum = 0, cnt = 0;
     ids.forEach(function (id) { var p = S.stage.pos[id]; if (p) { sum += p.x; cnt++; } });
@@ -1196,17 +1603,27 @@ a:hover{text-decoration:underline}
     S.stage.meetAt = Date.now();
   }
 
-  /* 바닥 안에서 새 목표 지점을 골라 걷게 한다(다른 봇과 너무 겹치지 않게). */
+  /* 바닥 안에서 새 목표 지점을 골라 걷게 한다(다른 봇과 너무 겹치지 않게).
+   * 45% 확률로 가구 존(커피머신·책장·소파·창가) 앞을 목표로 삼는다. */
   function stageWander() {
+    if (THEATER.active) return;
+    if (Date.now() < (S.stage.pauseUntil || 0)) return;
     var bots = (S.settings && S.settings.bots) || [];
     bots.forEach(function (b) {
       if (S.stage.meet && S.stage.meet.indexOf(b.id) >= 0) return;
       if (S.stage.think[b.id]) return;
+      if (Date.now() - (S.stage.zoneAt[b.id] || 0) < 5200) return;   /* 존에 막 도착한 봇은 그 자리에서 잠깐 머문다 */
       if (Math.random() > 0.6) return;
+      var zt = Math.random() < 0.45 ? ZONES[Math.floor(Math.random() * ZONES.length)] : null;
       var x = 0, y = 0, tries = 0;
       do {
-        x = FLOOR.x0 + Math.random() * (FLOOR.x1 - FLOOR.x0);
-        y = FLOOR.y0 + 7 + Math.random() * (FLOOR.y1 - FLOOR.y0 - 7);
+        if (zt) {
+          x = zt.x + (Math.random() - 0.5) * 2.6;
+          y = zt.y + (Math.random() - 0.5) * 1.4;
+        } else {
+          x = FLOOR.x0 + Math.random() * (FLOOR.x1 - FLOOR.x0);
+          y = FLOOR.y0 + 7 + Math.random() * (FLOOR.y1 - FLOOR.y0 - 7);
+        }
         tries++;
       } while (tries < 8 && bots.some(function (o) {
         if (o.id === b.id) return false;
@@ -1227,7 +1644,9 @@ a:hover{text-decoration:underline}
       tg.setAttribute('aria-expanded', S.stage.open ? 'true' : 'false');
     }
     var now = Date.now();
-    ((S.settings && S.settings.bots) || []).forEach(function (b) {
+    var list = ((S.settings && S.settings.bots) || []).map(function (b) { return { id: b.id, name: b.name }; });
+    list.push({ id: 'self', name: S.user ? S.user.nickname : '나' });
+    list.forEach(function (b) {
       var el = stageActor(b.id);
       if (!el) return;
       var thinking = !!S.stage.think[b.id];
@@ -1242,6 +1661,7 @@ a:hover{text-decoration:underline}
         else t.textContent = text;
       }
       el.setAttribute('aria-label', b.name + (thinking ? ' — 생각 중' : (text ? ' — ' + text : '')));
+      stageApplyFrame(b.id);
     });
   }
 
@@ -1290,6 +1710,7 @@ a:hover{text-decoration:underline}
   function stageTick() {
     var now = Date.now();
     var dirty = false;
+    var paused = THEATER.active || now < (S.stage.pauseUntil || 0);
     Object.keys(S.stage.say).forEach(function (id) {
       if (S.stage.say[id].until <= now) { delete S.stage.say[id]; dirty = true; }
     });
@@ -1301,11 +1722,11 @@ a:hover{text-decoration:underline}
       var busy = S.stage.meet.some(function (id) { return !!S.stage.think[id]; });
       if (!busy && now - (S.stage.meetAt || 0) > 4200) S.stage.meet = null;
     }
-    if (S.stage.open && !document.hidden && now - (S.stage.lastWalk || 0) > 2800) {
+    if (S.stage.open && !document.hidden && !paused && now - (S.stage.lastWalk || 0) > 2800) {
       S.stage.lastWalk = now;
       stageWander();
     }
-    if (S.stage.open && now - S.stage.lastIdle > 9500) {
+    if (S.stage.open && !paused && now - S.stage.lastIdle > 9500) {
       var free = ((S.settings && S.settings.bots) || []).filter(function (b) {
         return !S.stage.think[b.id] && !S.stage.say[b.id];
       });
@@ -1319,6 +1740,8 @@ a:hover{text-decoration:underline}
         S.stage.lastIdle = now - 3000;
       }
     }
+    if (!paused && S.stage.open) stageGreet(now);
+    applyLight();
     if (dirty) stageRefresh();
   }
 
@@ -1326,18 +1749,35 @@ a:hover{text-decoration:underline}
     var bots = (S.settings && S.settings.bots) || [];
     var n = bots.length || 1;
     bots.forEach(function (b, i) {
-      if (S.stage.pos[b.id]) return;
-      var x = 22 + i * (56 / Math.max(1, n - 1));
-      var y = 84 + (i % 2) * 3;
-      S.stage.pos[b.id] = { x: x, y: y };
-      S.stage.face[b.id] = i % 2 ? -1 : 1;
+      if (!S.stage.pos[b.id]) {
+        var x = 22 + i * (56 / Math.max(1, n - 1));
+        var y = 84 + (i % 2) * 3;
+        S.stage.pos[b.id] = { x: x, y: y };
+        S.stage.face[b.id] = i % 2 ? -1 : 1;
+      }
       var el = stageActor(b.id);
-      if (el) el.style.setProperty('--flip', String(S.stage.face[b.id]));
+      var p = S.stage.pos[b.id];
+      if (el && p) {
+        /* 다시 그려도 캐릭터가 시작 위치로 되돌아가지 않게 즉시 복원 */
+        el.style.transitionDuration = '0s';
+        el.style.left = p.x.toFixed(2) + '%';
+        el.style.top = p.y.toFixed(2) + '%';
+        el.style.zIndex = String(200 + Math.round(p.y));
+        el.style.setProperty('--flip', String(S.stage.face[b.id] || 1));
+      }
+      stageApplyFrame(b.id);
     });
+    stageApplyFrame('self');
     if (!S.stage.lastIdle) S.stage.lastIdle = Date.now() + 2500;
+    stagePreloadFrames();
     stageRefresh();
+    applyLight();
+    var sb = $('#stageSnd');
+    if (sb) { sb.textContent = SND.on ? '🔊' : '🔇'; sb.classList.toggle('on', SND.on); sb.setAttribute('aria-pressed', SND.on ? 'true' : 'false'); }
     if (S._stageT) clearInterval(S._stageT);
     S._stageT = setInterval(stageTick, 1200);
+    if (S._stepT) clearInterval(S._stepT);
+    S._stepT = setInterval(stageStepTick, 240);
   }
 
   function stageToggle() {
@@ -1354,12 +1794,18 @@ a:hover{text-decoration:underline}
     setTimeout(function () { el.classList.remove('sparked'); }, 900);
   }
 
-  /* 아바타 클릭 — 서버 왕복 없이 인사 + 글쓰기 창에 @멘션 */
+  /* 아바타 클릭 — 서버 왕복 없이 인사 + 글쓰기 창에 @멘션 (연타는 쓰다듬기) */
   function stageBotClick(id) {
     var b = botMeta(id);
     if (!b) return;
     var el = stageActor(id);
     stageSparkle(el);
+    sndfx('click');
+    if (stagePet(id)) {
+      var pet = STAGE_PET[id] || ['❤️ 헤헤, 기분 좋아요!'];
+      stageSay(id, pet[Math.floor(Math.random() * pet.length)], 3200);
+      return;
+    }
     if (S.stage.meet && el) {
       /* 모여 있던 봇은 잠깐 그 자리에서 인사만 */
       stageSay(id, '부르셨어요?', 2600);
@@ -1384,10 +1830,15 @@ a:hover{text-decoration:underline}
     ta.focus();
   }
 
-  /* 내 캐릭터 클릭 — 응원 한마디 + 글쓰기 창으로 */
+  /* 내 캐릭터 클릭 — 응원 한마디 + 글쓰기 창으로 (연타는 쓰다듬기) */
   function stageSelfClick() {
     var el = document.querySelector('.stage-actor.self');
     stageSparkle(el);
+    sndfx('click');
+    if (stagePet('self')) {
+      stageSay('self', '❤️ 기분 좋아요!', 3000);
+      return;
+    }
     var lines = ['오늘도 화이팅이에요!', '여기 앉아서 같이 볼까요?', '좋은 아이디어가 떠오르네요.'];
     if (el) {
       var t = el.querySelector('.sb-text');
@@ -1401,6 +1852,260 @@ a:hover{text-decoration:underline}
     }
     var ta = $('#postBody');
     if (ta) { ta.focus(); try { ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
+  }
+
+  /* ---------------------------------------------------------- 봇끼리 우연한 인사
+   * 자율 이동 중 두 봇이 가까이 스치면 쿨타임을 두고 잠깐 마주 서서 인사 이펙트를 주고받는다. */
+  function stageGreet(now) {
+    if (now - (S.stage.greetAt || 0) < 20000) return;
+    if (S.stage.meet) return;
+    var bots = (S.settings && S.settings.bots) || [];
+    for (var i = 0; i < bots.length; i++) {
+      for (var j = i + 1; j < bots.length; j++) {
+        var a = S.stage.pos[bots[i].id], b = S.stage.pos[bots[j].id];
+        if (!a || !b) continue;
+        if (Math.abs(a.x - b.x) > 9 || Math.abs(a.y - b.y) > 3.2) continue;
+        if (S.stage.think[bots[i].id] || S.stage.think[bots[j].id]) continue;
+        if (S.stage.say[bots[i].id] || S.stage.say[bots[j].id]) continue;
+        S.stage.greetAt = now;
+        S.stage.pauseUntil = now + 3200;
+        var leftId = a.x <= b.x ? bots[i].id : bots[j].id;
+        var rightId = leftId === bots[i].id ? bots[j].id : bots[i].id;
+        S.stage.face[leftId] = 1; S.stage.face[rightId] = -1;
+        var la = stageActor(leftId), ra = stageActor(rightId);
+        if (la) la.style.setProperty('--flip', '1');
+        if (ra) ra.style.setProperty('--flip', '-1');
+        stageMood(leftId, 'happy', 3400);
+        stageMood(rightId, 'happy', 3400);
+        stageSay(leftId, '👋 안녕하세요!', 2800);
+        stageSay(rightId, '💬 반가워요!', 2800);
+        stageFx(leftId, 'spark', 2600);
+        stageFx(rightId, 'spark', 2600);
+        sndfx('hello');
+        return;
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------- 토론 미니 극장 리플레이
+   * 피드 글의 글쓴이와 댓글 참여자(봇/나)가 중앙 테이블로 모여 댓글 순서대로 대사를 주고받는다.
+   * 진행 표시(재연 n/m)와 중지 버튼은 스테이지 아래 바에 둔다. */
+  function theaterClip(text) {
+    var s = String(text || '').replace(/@(프로피|스파크|소마리|이륙이)/g, '').replace(/\s+/g, ' ').trim();
+    if (s.length > 120) s = s.slice(0, 120).replace(/[\s,.;:!?~]+$/, '') + '…';
+    return s;
+  }
+
+  function theaterSeq(p) {
+    var seq = [];
+    var aid = String(p.authorId || '');
+    var who0 = (aid.indexOf('bot:') === 0) ? aid.slice(4) : 'self';
+    seq.push({ id: who0, name: p.authorName, text: p.body });
+    (p.comments || []).forEach(function (c) {
+      var id = c.isBot ? String(c.botId || '') : 'self';
+      if (!id) return;
+      if (c.isBot && !botMeta(id)) return;
+      seq.push({ id: id, name: c.authorName, text: String(c.body || '') });
+    });
+    return seq;
+  }
+
+  function theaterRender() {
+    var bar = $('#theaterBar');
+    if (!bar) return;
+    var last = THEATER.seq[Math.max(0, THEATER.step - 1)] || {};
+    bar.hidden = false;
+    bar.innerHTML = '<span class="tb-lbl">🎬 재연 ' + Math.min(THEATER.step, THEATER.seq.length) + '/' + THEATER.seq.length +
+      (THEATER.cut ? ' · 앞부분' : '') + '</span>' +
+      '<span class="tb-who">' + esc(last.name || '') + '</span>' +
+      '<button class="tb-stop" data-act="theater-stop">중지</button>';
+  }
+
+  function theaterStart(postId) {
+    var p = findPost(postId);
+    if (!p) return;
+    var all = theaterSeq(p);
+    if (all.length < 2) { toast('이 글에는 아직 재연할 댓글이 없습니다.', true); return; }
+    theaterStop(true);
+    if (!S.stage.open) {
+      S.stage.open = true;
+      try { localStorage.setItem('snrlounge.stage', '1'); } catch (e) {}
+      stageRefresh();
+    }
+    var seq = all.slice(0, 14);
+    THEATER.active = true;
+    THEATER.postId = postId;
+    THEATER.seq = seq;
+    THEATER.total = all.length;
+    THEATER.cut = all.length > seq.length;
+    THEATER.step = 0;
+    var ids = [];
+    seq.forEach(function (l) { if (l.id && ids.indexOf(l.id) < 0) ids.push(l.id); });
+    THEATER.ids = ids;
+    S.stage.meet = null;
+    boardClose();
+    stageGather(ids);
+    var st = $('#stage');
+    if (st) {
+      var top = st.getBoundingClientRect().top + (window.pageYOffset || 0) - 68;
+      try { window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, top)); }
+    }
+    sndfx('theater');
+    theaterStep();
+    THEATER.timer = setInterval(theaterStep, 2400);
+  }
+
+  function theaterStep() {
+    if (!THEATER.active) return;
+    var line = THEATER.seq[THEATER.step];
+    if (!line) { theaterStop(false, true); return; }
+    THEATER.step++;
+    var now = Date.now();
+    THEATER.ids.forEach(function (id) {
+      var el = stageActor(id);
+      if (!el) return;
+      if (id !== line.id) { delete S.stage.say[id]; el.classList.remove('talking'); }
+    });
+    var cur = stageActor(line.id);
+    if (cur) {
+      cur.classList.add('talking');
+      var who = cur.querySelector('.sb-who');
+      if (who) who.textContent = line.name || '';
+      var bub = cur.querySelector('.sb-bubble');
+      if (bub) bub.classList.toggle('bubble-long', String(line.text || '').length > 60);
+    }
+    stageMood(line.id, 'happy', 2500);
+    S.stage.say[line.id] = { text: theaterClip(line.text), until: now + 2150 };
+    stageRefresh();
+    theaterRender();
+  }
+
+  function theaterStop(silent, natural) {
+    if (THEATER.timer) { clearInterval(THEATER.timer); THEATER.timer = null; }
+    var wasActive = THEATER.active;
+    THEATER.active = false;
+    (THEATER.ids || []).forEach(function (id) {
+      var el = stageActor(id);
+      if (!el) return;
+      el.classList.remove('talking');
+      delete S.stage.say[id];
+      var bub = el.querySelector('.sb-bubble');
+      if (bub) bub.classList.remove('bubble-long');
+      var who = el.querySelector('.sb-who');
+      if (who) who.textContent = (id === 'self') ? '나' : ((botMeta(id) || {}).name || '');
+      stageMood(id, '', 0);
+      stageApplyFrame(id);
+    });
+    var bar = $('#theaterBar');
+    if (bar) {
+      if (natural && wasActive) {
+        bar.hidden = false;
+        bar.innerHTML = '<span class="tb-lbl done">✓ 재연 끝 · ' + THEATER.seq.length + '줄' +
+          (THEATER.total > THEATER.seq.length ? ' (뒤 ' + (THEATER.total - THEATER.seq.length) + '줄 생략)' : '') + '</span>';
+        setTimeout(function () {
+          var b = $('#theaterBar');
+          if (b && b.querySelector('.tb-lbl.done')) { b.hidden = true; b.innerHTML = ''; }
+        }, 4200);
+      } else {
+        bar.hidden = true;
+        bar.innerHTML = '';
+      }
+    }
+    THEATER.seq = []; THEATER.ids = []; THEATER.step = 0; THEATER.postId = ''; THEATER.total = 0; THEATER.cut = false;
+    if (!silent && wasActive) toast('재연을 중지했습니다.');
+    stageRefresh();
+  }
+
+  /* ---------------------------------------------------------- 벽면 미니 현황판 */
+  function kstDateKey(v) {
+    var t = new Date(v);
+    if (!t.getTime()) return '';
+    var d = new Date(t.getTime() + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate();
+  }
+
+  function boardStats() {
+    var today = kstDateKey(new Date());
+    var postsToday = 0, commentsToday = 0, totalComments = 0, botToday = {}, botAll = {};
+    S.posts.forEach(function (p) {
+      if (kstDateKey(p.createdAt) === today) postsToday++;
+      totalComments += (p.commentCount || 0);
+      (p.comments || []).forEach(function (c) {
+        var isToday = kstDateKey(c.createdAt) === today;
+        if (isToday) commentsToday++;
+        if (c.isBot && c.botId) {
+          botAll[c.botId] = (botAll[c.botId] || 0) + 1;
+          if (isToday) botToday[c.botId] = (botToday[c.botId] || 0) + 1;
+        }
+      });
+    });
+    var useToday = Object.keys(botToday).length > 0;
+    var src = useToday ? botToday : botAll;
+    var top = '', topN = 0;
+    Object.keys(src).forEach(function (id) { if (src[id] > topN) { topN = src[id]; top = id; } });
+    return { today: today, postsToday: postsToday, commentsToday: commentsToday, totalComments: totalComments, topBot: top, topN: topN, todayScope: useToday, posts: S.posts.length, members: S.members.length };
+  }
+
+  function boardOpen() {
+    var b = $('#stageBoard');
+    if (!b) return;
+    if (S.board === 'open') { boardClose(); return; }
+    var s = boardStats();
+    var bot = s.topBot ? botMeta(s.topBot) : null;
+    var base = s.todayScope ? s.commentsToday : s.totalComments;
+    var pct = bot ? Math.min(100, Math.round(s.topN / Math.max(1, base) * 100)) : 0;
+    b.innerHTML = '<div class="sbd-head"><b>📋 라운지 현황판</b><button class="sbd-x" data-act="board-close" title="닫기" aria-label="닫기">✕</button></div>' +
+      '<div class="sbd-row"><span>오늘 올라온 글</span><b>' + s.postsToday + '개</b></div>' +
+      '<div class="sbd-row"><span>오늘 달린 댓글</span><b>' + s.commentsToday + '개</b></div>' +
+      '<div class="sbd-row"><span>전체 글 · 댓글</span><b>' + s.posts + ' · ' + s.totalComments + '</b></div>' +
+      '<div class="sbd-row"><span>' + (s.todayScope ? '오늘 가장 활발한 봇' : '가장 활발한 봇') + '</span><b>' +
+        (bot ? esc(bot.emoji + ' ' + bot.name) : '—') + '</b></div>' +
+      (bot ? '<div class="sbd-bar"><i style="width:' + pct + '%"></i></div>' : '') +
+      '<p class="sbd-foot">' + s.members + '명 참여 · ' + esc(String(s.today).replace(/-/g, '.')) + ' KST</p>';
+    b.hidden = false;
+    S.board = 'open';
+    sndfx('click');
+  }
+
+  function boardClose() {
+    var b = $('#stageBoard');
+    if (b) { b.hidden = true; b.innerHTML = ''; }
+    S.board = '';
+  }
+
+  /* ---------------------------------------------------------- 피드 이모지 반응 → 라운지 즉시 리액션 */
+  function loungeReact(postId, type) {
+    if (!S.stage.open || THEATER.active) return;
+    var p = findPost(postId);
+    if (!p) return;
+    var botId = '';
+    var aid = String(p.authorId || '');
+    if (aid.indexOf('bot:') === 0) botId = aid.slice(4);
+    if (!botId) {
+      var bots = (S.settings && S.settings.bots) || [];
+      var used = {};
+      (p.comments || []).forEach(function (c) { if (c.isBot && c.botId) used[c.botId] = 1; });
+      var cands = bots.filter(function (b) { return used[b.id]; });
+      if (!cands.length) cands = bots;
+      if (cands.length) botId = cands[Math.floor(Math.random() * cands.length)].id;
+    }
+    if (!botId || !stageActor(botId)) return;
+    var rx = {
+      like: ['🎉 감사합니다!', 'happy', 'heart'],
+      love: ['❤️ 고마워요!', 'happy', 'heart'],
+      haha: ['😂 저도 웃겨요!', 'happy', 'spark'],
+      wow: ['😮 헉, 감동이에요!', 'wow', 'spark'],
+      fire: ['🔥 힘이 나요!', 'happy', 'heart']
+    }[type] || ['🎉 감사합니다!', 'happy', 'heart'];
+    var el = stageActor(botId);
+    el.classList.remove('cheer');
+    void el.offsetWidth;
+    el.classList.add('cheer');
+    setTimeout(function () { var a = stageActor(botId); if (a) a.classList.remove('cheer'); }, 1100);
+    stageMood(botId, rx[1], 3400);
+    stageFx(botId, rx[2], 2800);
+    stageSay(botId, rx[0], 3400);
+    sndfx('react');
   }
 
   function botIdByName(name) { return STAGE_NAME_TO_ID[String(name || '')] || ''; }
@@ -1673,6 +2378,7 @@ a:hover{text-decoration:underline}
       '<button class="act" data-act="comment-toggle" data-id="' + esc(p.id) + '" title="댓글">' + chatIcon() + '<span>' + (p.commentCount || 0) + '</span></button>' +
       '<button class="act' + (marked ? ' marked' : '') + '" data-act="bookmark" data-id="' + esc(p.id) + '" title="북마크">' + bookmarkIcon() + '</button>' +
       '<button class="act notion" data-act="notion" data-id="' + esc(p.id) + '" title="AI로 4단 구조 정리 후 노션에 페이지 생성">📌 <span class="lbl">노션</span></button>' +
+      ((p.comments || []).length ? '<button class="act theater" data-act="theater" data-id="' + esc(p.id) + '" title="이 글의 봇 대화를 라운지에서 미니 극장처럼 재연합니다">🎬 <span class="lbl">라운지에서 보기</span><span class="lbl-s">라운지</span></button>' : '') +
       '<button class="act' + (debate.running ? ' on' : '') + '" data-act="debate" data-id="' + esc(p.id) + '" title="봇들끼리 대화를 이어갑니다">🤖 봇 토론</button>' +
       moreMenuHTML(p, canEdit && !S.editing[p.id], canDelete && !S.editing[p.id]) +
       '</div>' +
@@ -1786,6 +2492,7 @@ a:hover{text-decoration:underline}
       '<button class="act" data-act="comment-toggle" data-id="' + esc(p.id) + '" title="댓글">' + chatIcon() + '<span>' + (p.commentCount || 0) + '</span></button>' +
       '<button class="act' + (marked ? ' marked' : '') + '" data-act="bookmark" data-id="' + esc(p.id) + '" title="북마크">' + bookmarkIcon() + '</button>' +
       '<button class="act notion" data-act="notion" data-id="' + esc(p.id) + '" title="AI로 4단 구조 정리 후 노션에 페이지 생성">📌 <span class="lbl">노션으로 승격</span></button>' +
+      ((p.comments || []).length ? '<button class="act theater" data-act="theater" data-id="' + esc(p.id) + '" title="이 글의 봇 대화를 라운지에서 미니 극장처럼 재연합니다">🎬 <span class="lbl">라운지에서 보기</span><span class="lbl-s">라운지</span></button>' : '') +
       '<button class="act' + (S.debate[p.id] && S.debate[p.id].running ? ' on' : '') + '" data-act="debate" data-id="' + esc(p.id) + '" title="봇들끼리 대화를 이어갑니다">🤖 봇 토론</button>' +
       '</div>' +
       ((comments.length || open || typingHTML || debateBar) ? '<div class="thread">' + cmts + typingHTML + commentFormHTML(p) + debateBar + '</div>' : '') +
@@ -1864,6 +2571,8 @@ a:hover{text-decoration:underline}
     /* 열린 ⋮ 메뉴: 바깥(또는 다른 글 메뉴)을 누르면 닫는다 */
     var inMenu = e.target.closest ? e.target.closest('[data-menu]') : null;
     if (S.menu && (!inMenu || inMenu.getAttribute('data-menu') !== String(S.menu))) closeMenu();
+    /* 현황판 바깥을 누르면 닫는다 */
+    if (S.board && !(e.target.closest && e.target.closest('#stageBoard')) && !(e.target.closest && e.target.closest('.stage-hot'))) boardClose();
     if (!t) return;
     var act = t.getAttribute('data-act');
     var id = t.getAttribute('data-id');
@@ -1871,6 +2580,12 @@ a:hover{text-decoration:underline}
 
     if (act === 'post-menu') { S.menu = String(S.menu) === String(id) ? '' : String(id); renderFeed(); return; }
     if (act === 'stage-toggle') { stageToggle(); return; }
+    if (act === 'stage-sound') { soundToggle(); return; }
+    if (act === 'stage-light') { lightCycle(); return; }
+    if (act === 'board') { boardOpen(); return; }
+    if (act === 'board-close') { boardClose(); return; }
+    if (act === 'theater') { theaterStart(id); return; }
+    if (act === 'theater-stop') { theaterStop(false, false); return; }
     if (act === 'stage-bot') { stageBotClick(id); return; }
     if (act === 'stage-self') { stageSelfClick(); return; }
     if (act === 'view') { setView(v); return; }
@@ -2154,6 +2869,7 @@ a:hover{text-decoration:underline}
         target.likeCount = res.likeCount == null ? target.likeCount : res.likeCount;
         target.liked = !!res.liked;
         if (res.reactions) target.reactions = res.reactions;
+        if (target.myReaction === type) loungeReact(postId, type);
       } else {
         target.reactionCounts = before.counts;
         target.reactionTotal = before.total;
