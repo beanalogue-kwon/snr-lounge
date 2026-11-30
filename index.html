@@ -470,11 +470,14 @@ a:hover{text-decoration:underline}
 }
 
   </style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="application-name" content="S&amp;R Lounge">
 </head>
 <body>
   <div id="root"></div>
   <script>
-    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.1.4"};
+    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.1.5"};
   </script>
   <script>
 /* S&R Lounge — client */
@@ -1995,5 +1998,13 @@ a:hover{text-decoration:underline}
 })();
 
   </script>
+<script>
+  /* PWA: 설치형 앱(standalone) + 정적 셸 오프라인 캐시. Apps Script 버전에는 들어가지 않는다. */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+</script>
 </body>
 </html>

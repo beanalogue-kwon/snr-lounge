@@ -1,0 +1,19 @@
+{
+  "id": "/snr-lounge/",
+  "name": "S&R Lounge",
+  "short_name": "S&R 라운지",
+  "description": "S&R Lab 전용 라운지 — 연구실 안에서만 나누는 이야기.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/snr-lounge/",
+  "scope": "/snr-lounge/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F4EF",
+  "theme_color": "#1C6A66",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
