@@ -1829,7 +1829,8 @@ a:hover{text-decoration:underline}
       try { ta.setSelectionRange(caret, caret); } catch (err) {}
       autoGrow(ta);
     }
-    ta.focus();
+    /* 화면을 글쓰기 창으로 끌고 가면 연타(쓰다름기)가 끊기고 모바일에서 화면이 튄다 — 포커스만 준다 */
+    try { ta.focus({ preventScroll: true }); } catch (err2) { try { ta.focus(); } catch (err3) {} }
   }
 
   /* 내 캐릭터 클릭 — 응원 한마디 + 글쓰기 창으로 (연타는 쓰다듬기) */
