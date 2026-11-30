@@ -1569,7 +1569,7 @@ a:hover{text-decoration:underline}
     var p = findPost(id);
     if (!p) return;
     var n = (p.comments || []).length;
-    askConfirm('글을 삭제할까요?', '이 글' + (n ? '과 댓글 ' + n + '개' : '') + '가 삭제됩니다. 되돌릴 수 없습니다.', function () {
+    askConfirm('글을 삭제할까요?', n ? '이 글과 댓글 ' + n + '개가 삭제됩니다. 되돌릴 수 없습니다.' : '이 글이 삭제됩니다. 되돌릴 수 없습니다.', function () {
       deletePost(id);
     });
   }
