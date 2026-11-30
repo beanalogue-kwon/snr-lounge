@@ -1570,6 +1570,7 @@ a:hover{text-decoration:underline}
       S.busy.comment = false;
       if (!res || !res.ok) { toast((res && res.error) || '댓글을 등록하지 못했습니다.', true); return; }
       var target = findPost(postId) || p;
+      if (res.comment) res.comment.mine = true;   /* 방금 쓴 내 댓글 — 삭제 버튼이 바로 보이도록 */
       var i = target.comments.findIndex(function (c) { return c.id === temp.id; });
       if (i >= 0) target.comments[i] = res.comment;
       else if (!target.comments.some(function (c) { return c.id === res.comment.id; })) target.comments.push(res.comment);
