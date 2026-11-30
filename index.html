@@ -537,7 +537,7 @@ a:hover{text-decoration:underline}
 .cp-head{
   position:relative;height:104px;border-bottom:2px solid var(--cp-ink);overflow:hidden;
   background-image:url(assets/lounge-bg.png);background-size:100% auto;background-repeat:no-repeat;
-  background-position:12% 62%;image-rendering:pixelated
+  background-position:12% 34%;image-rendering:pixelated
 }
 .cp-head::after{
   content:'';position:absolute;inset:0;
@@ -706,7 +706,7 @@ a:hover{text-decoration:underline}
     composer: { channel: 'research', botAuto: true, debate: true, atts: [] },
     openThreads: {}, drafts: {}, typing: {}, debate: {},
     editing: {}, reactBar: {}, menu: '', isAdmin: false, adminCode: '',
-    stage: { open: true, think: {}, say: {}, replyAt: {}, lastIdle: 0, lastWalk: 0, pos: {}, face: {}, meet: null, meetAt: 0 },
+    stage: { open: true, think: {}, say: {}, replyAt: {}, lastIdle: 0, lastWalk: 0, pos: {}, face: {}, meet: null, meetAt: 0, _wt: {}, _meT: 0 },
     view: 'text',
     authMode: 'join', admin: null, modal: null, busy: {}
   };
@@ -1151,6 +1151,7 @@ a:hover{text-decoration:underline}
     var el = stageActor(id);
     if (!el) return;
     opt = opt || {};
+    if (!S.stage._wt) S.stage._wt = {};
     x = stageClampX(x); y = stageClampY(y);
     var prev = S.stage.pos[id] || { x: x, y: y };
     var dx = x - prev.x;

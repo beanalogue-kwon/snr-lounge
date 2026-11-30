@@ -4,7 +4,7 @@
  * - Apps Script(/exec) 등 외부 출처 요청은 fetch 핸들러에서 그대로 통과시킨다(가로채지 않음).
  * - 새 배포(sw.js 바이트 변경) 시 skipWaiting + clients.claim 으로 즉시 교체한다.
  */
-var VERSION = '5796ab7f';
+var VERSION = '4b98df0f';
 var CACHE = 'snr-lounge-' + VERSION;
 var SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './assets/bot-iruki.png', './assets/bot-profi.png', './assets/bot-somari.png', './assets/bot-spark.png', './assets/lounge-bg.png', './assets/user-avatar.png'];
 
@@ -46,7 +46,7 @@ self.addEventListener('fetch', function (event) {
   if (req.mode === 'navigate') {
     /* 화면은 네트워크 우선, 실패하면 마지막 셸로 오프라인 폴백 */
     event.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: 'reload' }).then(function (res) {
         if (res && res.ok && res.type === 'basic') {
           var copy = res.clone();
           caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
