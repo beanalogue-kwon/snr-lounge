@@ -231,6 +231,57 @@ a:hover{text-decoration:underline}
 .act svg{width:16px;height:16px}
 .act.spacer{margin-left:auto}
 
+/* reactions */
+.react-wrap{position:relative;display:inline-flex}
+.react-bar{
+  position:absolute;left:-4px;bottom:calc(100% + 6px);z-index:30;display:none;align-items:center;gap:2px;
+  padding:5px 6px;background:var(--surface);border:1px solid var(--line-2);border-radius:999px;box-shadow:var(--shadow-lg)
+}
+.react-wrap.open .react-bar{display:flex}
+@media (hover:hover){.react-wrap:hover .react-bar{display:flex}}
+.react-opt{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;line-height:1;transition:transform .12s,background .12s}
+.react-opt:hover{transform:translateY(-3px) scale(1.14);background:var(--surface-2)}
+.react-opt.on{background:var(--accent-soft)}
+.act.react-btn .rx-emoji{font-size:14px;line-height:1}
+.act.react-btn.reacted{color:var(--accent);font-weight:650}
+.react-sum{display:flex;align-items:center;gap:3px;margin:10px 0 0 51px;font-size:12px;color:var(--text-2)}
+.react-sum .emoji{
+  display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
+  background:var(--surface-2);border:1px solid var(--line);font-size:11px;margin-left:-4px
+}
+.react-sum .emoji:first-child{margin-left:0}
+.react-sum .rc{font-weight:650;color:var(--text-2);margin-left:2px}
+.act.danger:hover{color:var(--rose);background:rgba(194,94,127,.1)}
+.btn.danger{background:var(--rose);color:#fff;border-color:var(--rose)}
+.btn.danger:hover{opacity:.92;color:#fff}
+
+/* inline edit */
+.edit-box{margin:10px 0 0 51px}
+.edit-box textarea{
+  width:100%;border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;font-size:14.5px;
+  line-height:1.62;background:var(--surface);outline:none;resize:vertical;min-height:88px;max-height:340px
+}
+.edit-box textarea:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px var(--accent-soft)}
+.edit-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.edit-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.editbtn{font-size:12px;padding:6px 13px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2)}
+.editbtn:hover{border-color:var(--line-2)}
+.editbtn.primary{background:var(--slate);color:#F2EFE4;border-color:var(--slate)}
+[data-theme="dark"] .editbtn.primary{background:var(--accent);color:#08201E}
+.edit-badge{
+  font-size:10.5px;color:var(--gold);border:1px solid var(--line);border-radius:6px;padding:0 5px;
+  background:var(--surface-2);line-height:1.7
+}
+.edit-badge:hover{border-color:var(--gold)}
+.hist-item{margin-bottom:12px}
+.hist-item .hh{font-size:11.5px;color:var(--text-3);margin-bottom:4px}
+.hist-item .hb{
+  font-size:13.5px;line-height:1.62;white-space:pre-wrap;word-break:break-word;
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-2)
+}
+.cmt-del{font-size:10.5px;color:var(--text-3);padding:1px 6px;border-radius:6px;margin-left:auto}
+.cmt-del:hover{color:var(--rose);background:rgba(194,94,127,.1)}
+
 /* comments */
 .thread{margin:12px 0 0 51px;border-left:2px solid var(--line);padding-left:14px;display:flex;flex-direction:column;gap:12px}
 .cmt{display:flex;gap:9px;animation:rise .22s ease both}
@@ -366,7 +417,7 @@ a:hover{text-decoration:underline}
   .user-chip .who{display:none}
   .layout{grid-template-columns:minmax(0,1fr);padding:14px 12px 96px;gap:0}
   .rail.left{display:none}
-  .post-body,.post-tags,.atts,.composer-channels,.composer-foot,.notice,.att-list,.debate-bar{margin-left:0}
+  .post-body,.post-tags,.atts,.composer-channels,.composer-foot,.notice,.att-list,.debate-bar,.react-sum,.edit-box{margin-left:0}
   .thread{margin-left:0;padding-left:12px}
   .post{padding:14px 14px 8px;border-radius:16px}
   .mobile-bar{
@@ -392,7 +443,7 @@ a:hover{text-decoration:underline}
 <body>
   <div id="root"></div>
   <script>
-    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.1.0"};
+    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.1.4"};
   </script>
   <script>
 /* S&R Lounge — client */
@@ -409,8 +460,19 @@ a:hover{text-decoration:underline}
     theme: 'light', ready: false, polling: null,
     composer: { channel: 'research', botAuto: true, debate: true, atts: [] },
     openThreads: {}, drafts: {}, typing: {}, debate: {},
+    editing: {}, reactBar: {}, isAdmin: false, adminCode: '',
     authMode: 'join', admin: null, modal: null, busy: {}
   };
+
+  /* 이모지 반응 5종 — 서버 REACTIONS와 같은 순서·id */
+  var RX = [
+    { id: 'like', emoji: '👍', label: '좋아요' },
+    { id: 'love', emoji: '❤️', label: '최고예요' },
+    { id: 'haha', emoji: '😂', label: '웃겨요' },
+    { id: 'wow', emoji: '😮', label: '놀라워요' },
+    { id: 'fire', emoji: '🔥', label: '응원해요' }
+  ];
+  var RX_EMOJI = { like: '👍', love: '❤️', haha: '😂', wow: '😮', fire: '🔥' };
 
   /* ------------------------------------------------------------ utils */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -439,6 +501,10 @@ a:hover{text-decoration:underline}
     apiCreatePost: function (a) { return a[1] || {}; },
     apiUploadOnly: function (a) { return { files: a[1] || [] }; },
     apiToggleLike: function (a) { return { postId: a[1] }; },
+    apiToggleReaction: function (a) { return { postId: a[1], type: a[2] }; },
+    apiDeletePost: function (a) { return { postId: a[1], code: a[2] || '' }; },
+    apiDeleteComment: function (a) { return { commentId: a[1], code: a[2] || '' }; },
+    apiEditPost: function (a) { return { postId: a[1], body: a[2], channel: a[3] }; },
     apiToggleBookmark: function (a) { return { postId: a[1] }; },
     apiAddComment: function (a) { return a[1] || {}; },
     apiBotReply: function (a) { return a[1] || {}; },
@@ -831,7 +897,7 @@ a:hover{text-decoration:underline}
       '<div class="stat-row"><span>게시글</span><b>' + totalPosts + '</b></div>' +
       '<div class="stat-row"><span>댓글</span><b>' + totalComments + '</b></div>' +
       '<div class="stat-row"><span>참여자</span><b>' + S.members.length + '</b></div>' +
-      '<div class="stat-row"><span>AI 연결</span><b style="color:' + (aiOn ? 'var(--accent)' : 'var(--text-3)') + '">' + (aiOn ? '정상' : '룰 폴백') + '</b></div>' +
+      '<div class="stat-row"><span>AI 연결</span><b style="color:' + (aiOn ? 'var(--accent)' : 'var(--text-3)') + '">' + (aiOn ? '정상' : '키 없음') + '</b></div>' +
       (S.settings.models ? '<p class="hint" style="margin-top:6px">' + esc(S.settings.models.deep) + ' · ' + esc(S.settings.models.fast) + '</p>' : '') +
       '</div>' +
       '<div class="panel"><h4>노션 승격</h4><p class="hint">글의 <b>📌 노션으로 승격</b>을 누르면 배경·가설·방법·다음 할 일로 정리해 노션 DB 페이지로 만듭니다.</p>' +
@@ -908,7 +974,7 @@ a:hover{text-decoration:underline}
     var ch = (S.settings.channels || {})[p.channel] || {};
     var comments = p.comments || [];
     var open = S.openThreads[p.id];
-    var liked = !!p.liked, marked = !!p.bookmarked;
+    var marked = !!p.bookmarked;
     var atts = (p.attachments || []).map(function (a) {
       var isImg = String(a.mimeType || '').indexOf('image/') === 0;
       if (isImg) {
@@ -935,6 +1001,38 @@ a:hover{text-decoration:underline}
       debateBar = '<div class="debate-bar"><span class="debate-state done">✓ 봇 대화 종료 · ' + esc(debate.endReason) + ' · ' + (debate.turns || 0) + '턴</span></div>';
     }
 
+    var editing = !!S.editing[p.id];
+    var mine = !!p.mine;
+    var canEdit = mine && !pending;
+    var canDelete = (mine || S.isAdmin) && !pending;
+    var editCount = p.editCount || (p.editHistory ? p.editHistory.length : 0);
+    var editBadge = editCount > 0
+      ? '<button class="edit-badge" data-act="edit-history" data-id="' + esc(p.id) + '" title="수정 이력 보기">수정됨 ' + editCount + '회</button>'
+      : '';
+
+    var myRx = p.myReaction || '';
+    var total = p.reactionTotal == null ? (p.likeCount || 0) : p.reactionTotal;
+    var barOpen = !!S.reactBar[p.id];
+    var reactBtn = '<div class="react-wrap' + (barOpen ? ' open' : '') + '">' +
+      '<div class="react-bar">' + RX.map(function (r) {
+        return '<button class="react-opt' + (myRx === r.id ? ' on' : '') + '" data-act="react" data-id="' + esc(p.id) + '" data-v="' + r.id + '" title="' + r.label + '" aria-label="' + r.label + '">' + r.emoji + '</button>';
+      }).join('') + '</div>' +
+      '<button class="act react-btn' + (myRx ? ' reacted' : '') + '" data-act="react-toggle" data-id="' + esc(p.id) + '" title="이모지 반응 — 같은 이모지를 다시 고르면 취소됩니다">' +
+      '<span class="rx-emoji">' + (myRx ? RX_EMOJI[myRx] : '👍') + '</span><span>' + total + '</span></button>' +
+      '</div>';
+
+    var counts = p.reactionCounts || {};
+    var picked = RX.filter(function (r) { return (counts[r.id] || 0) > 0; });
+    var sumHTML = picked.length
+      ? '<div class="react-sum">' + picked.map(function (r) {
+          return '<span class="emoji" title="' + r.label + ' ' + (counts[r.id] || 0) + '">' + r.emoji + '</span>';
+        }).join('') + '<span class="rc">' + total + '</span></div>'
+      : '';
+
+    var bodyHTML = editing
+      ? editBoxHTML(p)
+      : '<div class="post-body">' + fmtBody(p.body) + '</div>';
+
     return '' +
       '<article class="post' + (pending ? ' pending' : '') + (p.failed ? ' failed' : '') + '" data-post="' + esc(p.id) + '">' +
       '<div class="post-head">' + ava +
@@ -942,22 +1040,41 @@ a:hover{text-decoration:underline}
       '<b>' + esc(p.authorName) + '</b>' +
       (botAuthor ? '<span class="botbadge">BOT</span>' : (p.authorRole ? '<span class="role">' + esc(p.authorRole) + '</span>' : '')) +
       '<span class="time" title="' + esc(fullTime(p.createdAt)) + '">' + timeAgo(p.createdAt) + '</span>' +
+      editBadge +
       '<span class="ch-badge">' + esc((ch.emoji || '') + ' ' + (ch.label || p.channel)) + '</span>' +
       '</div></div>' +
       (pending ? '<span class="time">전송 중…</span>' : '') +
       '</div>' +
-      '<div class="post-body">' + fmtBody(p.body) + '</div>' +
-      ((p.tags || []).length ? '<div class="post-tags">' + p.tags.map(function (t) { return '<span class="t" data-act="tag" data-v="' + esc(t) + '">#' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
-      (atts ? '<div class="atts' + (hasImg ? ' imgs' : '') + '">' + atts + '</div>' : '') +
+      bodyHTML +
+      (editing ? '' : ((p.tags || []).length ? '<div class="post-tags">' + p.tags.map(function (t) { return '<span class="t" data-act="tag" data-v="' + esc(t) + '">#' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
+        (atts ? '<div class="atts' + (hasImg ? ' imgs' : '') + '">' + atts + '</div>' : '')) +
+      sumHTML +
       '<div class="post-actions">' +
-      '<button class="act' + (liked ? ' liked' : '') + '" data-act="like" data-id="' + esc(p.id) + '" title="좋아요">' + heartIcon() + '<span>' + (p.likeCount || 0) + '</span></button>' +
+      reactBtn +
       '<button class="act" data-act="comment-toggle" data-id="' + esc(p.id) + '" title="댓글">' + chatIcon() + '<span>' + (p.commentCount || 0) + '</span></button>' +
       '<button class="act' + (marked ? ' marked' : '') + '" data-act="bookmark" data-id="' + esc(p.id) + '" title="북마크">' + bookmarkIcon() + '</button>' +
       '<button class="act notion" data-act="notion" data-id="' + esc(p.id) + '" title="AI로 4단 구조 정리 후 노션에 페이지 생성">📌 노션으로 승격</button>' +
       '<button class="act' + (S.debate[p.id] && S.debate[p.id].running ? ' on' : '') + '" data-act="debate" data-id="' + esc(p.id) + '" title="봇들끼리 대화를 이어갑니다">🤖 봇 토론</button>' +
+      (canEdit ? '<button class="act" data-act="edit-start" data-id="' + esc(p.id) + '" title="글 수정">' + pencilIcon() + '<span>수정</span></button>' : '') +
+      (canDelete ? '<button class="act danger" data-act="delete-post" data-id="' + esc(p.id) + '" title="글 삭제">' + trashIcon() + '<span>삭제</span></button>' : '') +
       '</div>' +
       ((comments.length || open || typingHTML || debateBar) ? '<div class="thread">' + cmts + typingHTML + commentFormHTML(p) + debateBar + '</div>' : '') +
       '</article>';
+  }
+
+  /* 본인 글 인라인 편집기 */
+  function editBoxHTML(p) {
+    var e = S.editing[p.id] || { body: p.body, channel: p.channel };
+    var chips = [['research', '💡 연구·아이디어'], ['paper', '📄 문건·논문'], ['lounge', '☕ 잡담·라운지']].map(function (c) {
+      return '<button class="ch-chip' + ((e.channel || p.channel) === c[0] ? ' on' : '') + '" data-act="edit-ch" data-id="' + esc(p.id) + '" data-v="' + c[0] + '">' + c[1] + '</button>';
+    }).join('');
+    return '<div class="edit-box">' +
+      '<textarea data-edit="' + esc(p.id) + '" rows="3" maxlength="8000" placeholder="글 내용을 고칩니다.">' + esc(e.body || '') + '</textarea>' +
+      '<div class="edit-chips">' + chips + '</div>' +
+      '<div class="edit-foot">' +
+      '<button class="editbtn" data-act="edit-cancel" data-id="' + esc(p.id) + '">취소</button>' +
+      '<button class="editbtn primary" data-act="edit-save" data-id="' + esc(p.id) + '">저장</button>' +
+      '</div></div>';
   }
 
   function cmtHTML(c) {
@@ -965,10 +1082,13 @@ a:hover{text-decoration:underline}
     var ava = c.isBot
       ? '<div class="ava bot sm" style="color:' + (bot ? bot.color : 'var(--accent)') + '">' + (bot ? bot.emoji : '🤖') + '</div>'
       : '<div class="ava sm" style="background:' + colorOf(c.authorName) + '">' + esc(initials(c.authorName)) + '</div>';
+    var canDel = (c.mine || S.isAdmin) && String(c.id).indexOf('tmp') !== 0;
     return '<div class="cmt">' + ava +
       '<div class="cmt-body"><div class="cmt-head"><b>' + esc(c.authorName) + '</b>' +
       (c.isBot ? '<span class="botbadge">BOT</span>' : (c.authorRole ? '<span class="role">' + esc(c.authorRole) + '</span>' : '')) +
-      '<span class="time">' + timeAgo(c.createdAt) + '</span></div>' +
+      '<span class="time">' + timeAgo(c.createdAt) + '</span>' +
+      (canDel ? '<button class="cmt-del" data-act="delete-comment" data-id="' + esc(c.id) + '" data-post="' + esc(c.postId) + '" title="댓글 삭제">삭제</button>' : '') +
+      '</div>' +
       '<div class="cmt-text">' + fmtCmt(c.body) + '</div>' +
       '</div></div>';
   }
@@ -983,6 +1103,8 @@ a:hover{text-decoration:underline}
   }
 
   function heartIcon() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.3S3.6 15.2 3.6 9.3A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.4 3.1c0 5.9-8.4 11-8.4 11Z"/></svg>'; }
+  function pencilIcon() { return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="M13.5 6.5 17.5 10.5"/></svg>'; }
+  function trashIcon() { return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8h6V7M6.5 7l.8 12.2a1.4 1.4 0 0 0 1.4 1.3h6.6a1.4 1.4 0 0 0 1.4-1.3L17.5 7"/><path d="M10.5 11v6M13.5 11v6"/></svg>'; }
   function chatIcon() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12a7.4 7.4 0 0 1-7.5 7.2 7.9 7.9 0 0 1-3.3-.7L4.5 20l1.4-4.2A7.2 7.2 0 1 1 20 12Z"/></svg>'; }
   function bookmarkIcon() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4.2L5.5 20V5a1 1 0 0 1 1-1Z"/></svg>'; }
   function sendIcon() { return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'; }
@@ -1010,6 +1132,16 @@ a:hover{text-decoration:underline}
     if (act === 'toggle-bots') { var botsOn = !S.composer.botAuto; S.composer.botAuto = botsOn; S.composer.debate = botsOn; refreshComposer(); return; }
     if (act === 'post') { submitPost(); return; }
     if (act === 'like') { toggleLike(id); return; }
+    if (act === 'react-toggle') { toggleReactBar(id); return; }
+    if (act === 'react') { sendReaction(id, v); return; }
+    if (act === 'edit-start') { beginEdit(id); return; }
+    if (act === 'edit-ch') { setEditChannel(id, v); return; }
+    if (act === 'edit-cancel') { cancelEdit(id); return; }
+    if (act === 'edit-save') { saveEdit(id); return; }
+    if (act === 'edit-history') { openEditHistory(id); return; }
+    if (act === 'delete-post') { confirmDeletePost(id); return; }
+    if (act === 'delete-comment') { confirmDeleteComment(id, t.getAttribute('data-post')); return; }
+    if (act === 'confirm-yes') { runConfirm(); return; }
     if (act === 'bookmark') { toggleBookmark(id); return; }
     if (act === 'comment-toggle') {
       var ta = $('#postBody');
@@ -1058,6 +1190,12 @@ a:hover{text-decoration:underline}
     }
     var d = e.target && e.target.getAttribute ? e.target.getAttribute('data-draft') : null;
     if (d) { S.drafts[d] = e.target.value; autoGrow(e.target); }
+    var ed = e.target && e.target.getAttribute ? e.target.getAttribute('data-edit') : null;
+    if (ed) {
+      if (!S.editing[ed]) S.editing[ed] = { body: '', channel: '' };
+      S.editing[ed].body = e.target.value;
+      autoGrow(e.target);
+    }
   }
 
   function insertMention(name) {
@@ -1175,8 +1313,10 @@ a:hover{text-decoration:underline}
       var p = findPost(postId);
       if (res && res.ok && p) {
         (res.replies || []).forEach(function (r) {
-          p.comments.push(r.comment);
-          p.commentCount = p.comments.length;
+          if (r && r.comment) {
+            p.comments.push(r.comment);
+            p.commentCount = p.comments.length;
+          }
         });
         S.openThreads[postId] = true;
       }
@@ -1209,6 +1349,203 @@ a:hover{text-decoration:underline}
       if (!res || !res.ok) { p.bookmarked = !p.bookmarked; renderFeed(); }
       else { p.bookmarked = res.bookmarked; renderFeed(); toast(res.bookmarked ? '북마크에 저장했습니다.' : '북마크를 해제했습니다.'); }
     }).catch(function () {});
+  }
+
+  /* ------------------------------------------------------------ 이모지 반응 */
+  function toggleReactBar(id) {
+    var was = !!S.reactBar[id];
+    S.reactBar = {};
+    S.reactBar[id] = !was;
+    renderFeed();
+  }
+
+  function countsTotal(c) {
+    return RX.reduce(function (a, r) { return a + Number((c || {})[r.id] || 0); }, 0);
+  }
+
+  function sendReaction(postId, type) {
+    var p = findPost(postId);
+    if (!p || String(postId).indexOf('tmp') === 0) return;
+    S.reactBar = {};
+    var before = {
+      counts: JSON.parse(JSON.stringify(p.reactionCounts || {})),
+      total: p.reactionTotal || 0, my: p.myReaction || '', likeCount: p.likeCount || 0
+    };
+    var counts = JSON.parse(JSON.stringify(p.reactionCounts || {}));
+    var had = p.myReaction || '';
+    if (had) counts[had] = Math.max(0, (counts[had] || 0) - 1);
+    if (had !== type) { counts[type] = (counts[type] || 0) + 1; p.myReaction = type; }
+    else p.myReaction = '';
+    p.reactionCounts = counts;
+    p.reactionTotal = countsTotal(counts);
+    p.likeCount = Number(counts.like || 0);
+    p.liked = p.myReaction === 'like';
+    renderFeed();
+
+    api('apiToggleReaction', S.session, postId, type).then(function (res) {
+      var target = findPost(postId);
+      if (!target) return;
+      if (res && res.ok) {
+        target.reactionCounts = res.reactionCounts || target.reactionCounts;
+        target.reactionTotal = res.reactionTotal == null ? target.reactionTotal : res.reactionTotal;
+        target.myReaction = res.myReaction || '';
+        target.likeCount = res.likeCount == null ? target.likeCount : res.likeCount;
+        target.liked = !!res.liked;
+        if (res.reactions) target.reactions = res.reactions;
+      } else {
+        target.reactionCounts = before.counts;
+        target.reactionTotal = before.total;
+        target.myReaction = before.my;
+        target.likeCount = before.likeCount;
+        target.liked = before.my === 'like';
+      }
+      renderFeed();
+    }).catch(function () {
+      p.reactionCounts = before.counts;
+      p.reactionTotal = before.total;
+      p.myReaction = before.my;
+      p.likeCount = before.likeCount;
+      p.liked = before.my === 'like';
+      renderFeed();
+    });
+  }
+
+  /* ------------------------------------------------------------ 글 수정 */
+  function beginEdit(id) {
+    var p = findPost(id);
+    if (!p || !p.mine) return;
+    S.editing[id] = { body: String(p.body || ''), channel: p.channel };
+    S.openThreads[id] = false;
+    renderFeed();
+    focusEdit(id);
+  }
+
+  function focusEdit(id) {
+    var ta = $('[data-edit="' + id + '"]');
+    if (!ta) return;
+    ta.focus();
+    try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+    autoGrow(ta);
+  }
+
+  function setEditChannel(id, channel) {
+    if (!S.editing[id]) return;
+    S.editing[id].channel = channel;
+    renderFeed();
+    focusEdit(id);
+  }
+
+  function cancelEdit(id) {
+    delete S.editing[id];
+    renderFeed();
+  }
+
+  function saveEdit(id) {
+    var e = S.editing[id];
+    var p = findPost(id);
+    if (!e || !p) return;
+    var body = String(e.body || '').trim();
+    if (!body) { toast('내용을 입력해 주세요.', true); focusEdit(id); return; }
+    var btn = $('[data-act="edit-save"][data-id="' + id + '"]');
+    if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
+    api('apiEditPost', S.session, id, body, e.channel || p.channel).then(function (res) {
+      if (!res || !res.ok) {
+        if (btn) { btn.disabled = false; btn.textContent = '저장'; }
+        toast((res && res.error) || '수정하지 못했습니다.', true);
+        return;
+      }
+      var target = findPost(id);
+      if (target && res.post) {
+        target.body = res.post.body;
+        target.channel = res.post.channel || target.channel;
+        target.tags = res.post.tags || target.tags;
+        target.updatedAt = res.post.updatedAt || target.updatedAt;
+        target.editHistory = res.post.editHistory || target.editHistory || [];
+        target.editCount = res.post.editCount == null ? target.editHistory.length : res.post.editCount;
+      }
+      delete S.editing[id];
+      renderFeed(); renderLeft(); renderRight();
+      toast(res.unchanged ? '바뀐 내용이 없습니다.' : '글을 수정했습니다.');
+    }).catch(function () {
+      if (btn) { btn.disabled = false; btn.textContent = '저장'; }
+      toast('수정하지 못했습니다. 연결을 확인해 주세요.', true);
+    });
+  }
+
+  function openEditHistory(id) {
+    var p = findPost(id);
+    if (!p) return;
+    var hist = p.editHistory || [];
+    var items = '';
+    items += '<div class="hist-item"><div class="hh">처음 작성 · ' + esc(fullTime(p.createdAt)) + '</div>' +
+      '<div class="hb">' + esc(hist.length ? String(hist[0].body || '') : String(p.body || '')) + '</div></div>';
+    for (var i = 1; i < hist.length; i++) {
+      items += '<div class="hist-item"><div class="hh">이전 내용 ' + (i + 1) + ' · ' + esc(fullTime(hist[i].editedAt)) + '에 교체됨</div>' +
+        '<div class="hb">' + esc(String(hist[i].body || '')) + '</div></div>';
+    }
+    items += '<div class="hist-item"><div class="hh">현재 내용 · ' + esc(fullTime(hist.length ? hist[hist.length - 1].editedAt : p.createdAt)) + '에 수정</div>' +
+      '<div class="hb">' + esc(String(p.body || '')) + '</div></div>';
+    modal('<div class="modal"><div class="modal-head"><div><h3>수정 이력</h3>' +
+      '<p>' + esc(p.authorName) + '님의 글 · 총 ' + hist.length + '회 수정 · ' + esc(fullTime(p.updatedAt || p.createdAt)) + '</p></div>' +
+      '<button class="close" data-act="close-modal">✕</button></div>' +
+      '<div class="modal-body">' + items + '</div>' +
+      '<div class="modal-foot"><button class="btn ghost" data-act="close-modal" style="margin-left:auto">닫기</button></div></div>');
+  }
+
+  /* ------------------------------------------------------------ 확인 모달 + 삭제 */
+  function askConfirm(title, text, onYes) {
+    S._confirm = onYes;
+    modal('<div class="modal slim"><div class="modal-head"><div><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p></div>' +
+      '<button class="close" data-act="close-modal">✕</button></div>' +
+      '<div class="modal-foot"><button class="btn danger" data-act="confirm-yes">삭제</button>' +
+      '<button class="btn ghost" data-act="close-modal">취소</button></div></div>');
+  }
+
+  function runConfirm() {
+    var fn = S._confirm;
+    S._confirm = null;
+    closeModal();
+    if (fn) fn();
+  }
+
+  function confirmDeletePost(id) {
+    var p = findPost(id);
+    if (!p) return;
+    var n = (p.comments || []).length;
+    askConfirm('글을 삭제할까요?', '이 글' + (n ? '과 댓글 ' + n + '개' : '') + '가 삭제됩니다. 되돌릴 수 없습니다.', function () {
+      deletePost(id);
+    });
+  }
+
+  function deletePost(id) {
+    api('apiDeletePost', S.session, id, S.isAdmin ? S.adminCode : '').then(function (res) {
+      if (!res || !res.ok) { toast((res && res.error) || '글을 삭제하지 못했습니다.', true); return; }
+      S.posts = S.posts.filter(function (x) { return String(x.id) !== String(id); });
+      delete S.openThreads[id];
+      delete S.editing[id];
+      delete S.debate[id];
+      renderFeed(); renderLeft(); renderRight();
+      toast('글을 삭제했습니다.');
+    }).catch(function () { toast('글을 삭제하지 못했습니다. 연결을 확인해 주세요.', true); });
+  }
+
+  function confirmDeleteComment(commentId, postId) {
+    askConfirm('댓글을 삭제할까요?', '이 댓글이 삭제됩니다. 되돌릴 수 없습니다.', function () {
+      deleteComment(commentId, postId);
+    });
+  }
+
+  function deleteComment(commentId, postId) {
+    api('apiDeleteComment', S.session, commentId, S.isAdmin ? S.adminCode : '').then(function (res) {
+      if (!res || !res.ok) { toast((res && res.error) || '댓글을 삭제하지 못했습니다.', true); return; }
+      var p = findPost(postId || (res && res.postId) || '');
+      if (p) {
+        p.comments = (p.comments || []).filter(function (c) { return String(c.id) !== String(commentId); });
+        p.commentCount = p.comments.length;
+      }
+      renderFeed();
+      toast('댓글을 삭제했습니다.');
+    }).catch(function () { toast('댓글을 삭제하지 못했습니다. 연결을 확인해 주세요.', true); });
   }
 
   function sendComment(postId) {
@@ -1335,6 +1672,7 @@ a:hover{text-decoration:underline}
   function logout() {
     try { localStorage.removeItem(LS.session); localStorage.removeItem(LS.user); } catch (e) {}
     S.user = null; S.session = null; S.posts = [];
+    S.isAdmin = false; S.adminCode = ''; S.editing = {};
     closeModal(); showJoin();
   }
 
@@ -1457,7 +1795,10 @@ a:hover{text-decoration:underline}
     api('apiAdminGet', S.session, code).then(function (res) {
       if (!res || !res.ok) { toast((res && res.error) || '관리자 코드를 확인해 주세요.', true); return; }
       S.admin = res;
+      S.isAdmin = true;
+      S.adminCode = code;
       renderAdmin();
+      renderFeed();
     });
   }
 
@@ -1519,7 +1860,7 @@ a:hover{text-decoration:underline}
     if (out) out.textContent = '호출 중…';
     api('apiAdminTestAi', S.session, S._adminCode).then(function (res) {
       if (res && res.ok) {
-        if (out) out.innerHTML = (res.text ? '✓ ' + esc(res.text) : '△ 키는 있으나 응답이 비었습니다(룰 폴백 사용)') +
+        if (out) out.innerHTML = (res.text ? '✓ ' + esc(res.text) : '△ 키는 있으나 응답이 비었습니다(봇은 이번 턴을 건너뜁니다)') +
           (res.model ? ' <span style="color:var(--text-3)">· ' + esc(res.model) + '</span>' : '');
       } else if (out) out.textContent = (res && res.error) || '실패';
     });
@@ -1583,7 +1924,7 @@ a:hover{text-decoration:underline}
       if (Object.keys(S.debate).some(function (k) { return S.debate[k].running; })) return;
       api('apiFeed', S.session).then(function (res) {
         if (!res || !res.ok) return;
-        var sig = function (f) { return (f.posts || []).map(function (p) { return p.id + ':' + p.likeCount + ':' + p.commentCount; }).join('|'); };
+        var sig = function (f) { return (f.posts || []).map(function (p) { return p.id + ':' + p.likeCount + ':' + p.commentCount + ':' + (p.reactionTotal || 0) + ':' + (p.editCount || 0); }).join('|'); };
         if (sig(res.feed) === sig({ posts: S.posts })) return;
         var hadFocus = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-draft');
         applyFeed(res.feed);
