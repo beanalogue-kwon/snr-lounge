@@ -4,7 +4,7 @@
  * - Apps Script(/exec) 등 외부 출처 요청은 fetch 핸들러에서 그대로 통과시킨다(가로채지 않음).
  * - 새 배포(sw.js 바이트 변경) 시 skipWaiting + clients.claim 으로 즉시 교체한다.
  */
-var VERSION = '33817ae1';
+var VERSION = '0e7c9269';
 var CACHE = 'snr-lounge-' + VERSION;
 var SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './assets/bot-iruki.png', './assets/bot-profi.png', './assets/bot-somari.png', './assets/bot-spark.png', './assets/iruki-happy.png', './assets/iruki-think.png', './assets/iruki-walk1.png', './assets/iruki-walk2.png', './assets/iruki-wow.png', './assets/lounge-bg.png', './assets/profi-happy.png', './assets/profi-think.png', './assets/profi-walk1.png', './assets/profi-walk2.png', './assets/profi-wow.png', './assets/somari-happy.png', './assets/somari-think.png', './assets/somari-walk1.png', './assets/somari-walk2.png', './assets/somari-wow.png', './assets/spark-happy.png', './assets/spark-think.png', './assets/spark-walk1.png', './assets/spark-walk2.png', './assets/spark-wow.png', './assets/user-avatar.png', './assets/user-happy.png', './assets/user-think.png', './assets/user-walk1.png', './assets/user-walk2.png', './assets/user-wow.png'];
 

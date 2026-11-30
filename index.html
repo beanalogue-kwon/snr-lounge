@@ -1895,7 +1895,9 @@ a:hover{text-decoration:underline}
    * 진행 표시(재연 n/m)와 중지 버튼은 스테이지 아래 바에 둔다. */
   function theaterClip(text) {
     var s = String(text || '').replace(/@(프로피|스파크|소마리|이륙이)/g, '').replace(/\s+/g, ' ').trim();
-    if (s.length > 120) s = s.slice(0, 120).replace(/[\s,.;:!?~]+$/, '') + '…';
+    /* 모바일 스테이지는 좁아서 한 줄이 길면 말풍선이 화면을 넘는다 — 화면 폭에 맞춰 자른다. */
+    var cap = (window.innerWidth < 700) ? 52 : 96;
+    if (s.length > cap) s = s.slice(0, cap).replace(/[\s,.;:!?~]+$/, '') + '…';
     return s;
   }
 
