@@ -1483,7 +1483,7 @@ a:hover{text-decoration:underline}
     sndfx('zone');
   }
 
-  /* 쓰다듬기 — 3.2초 안에 3번 누르면 연타로 보고 하트가 피어오른다(터치 연타 여유) */
+  /* 쓰다듬기 — 4초 안에 3번 누르면 연타로 보고 하트가 피어오른다(터치·느린 연타 여유) */
   var STAGE_PET = {
     profi: ['❤️ 흠, 기분 좋군요.', '✨ 제 표본이 더 잘 보입니다.', '🌿 고맙습니다, 잘 지내요.'],
     spark: ['❤️ 헤헤, 간지러워요!', '⚡ 충전 완료! 힘이 솟아요!', '✨ 더 쓰다듬어 주세요…'],
@@ -1492,7 +1492,7 @@ a:hover{text-decoration:underline}
   };
   function stagePet(id) {
     var now = Date.now();
-    var arr = (S.stage.pet[id] || []).filter(function (t) { return now - t < 3200; });
+    var arr = (S.stage.pet[id] || []).filter(function (t) { return now - t < 4000; });
     arr.push(now);
     S.stage.pet[id] = arr;
     if (arr.length < 3) return false;
@@ -1819,6 +1819,8 @@ a:hover{text-decoration:underline}
     var v = String(ta.value || '');
     var s = ta.selectionStart == null ? v.length : ta.selectionStart;
     var e = ta.selectionEnd == null ? v.length : ta.selectionEnd;
+    /* 이미 부른 봇을 또 누르면 @멘션을 중복해서 넣지도, 글쓰기 창으로 시선을 뺏지도 않는다. */
+    if (v.indexOf(tag.trim()) >= 0) return;
     if (v.slice(s, e + tag.length) !== tag) {
       var pre = v.slice(0, s), post = v.slice(e);
       var pad = (pre && !/\s$/.test(pre)) ? ' ' : '';
