@@ -1258,7 +1258,7 @@ a:hover{text-decoration:underline}
   function debateLoop(postId) {
     var d = S.debate[postId];
     if (!d || !d.running) return;
-    if (d.turns >= 12) { finishDebate(postId, '상한 도달'); return; }
+    if (d.turns >= 20) { finishDebate(postId, '상한 도달(20턴)'); return; }
     var p = findPost(postId);
     var lastBot = '';
     if (p && p.comments && p.comments.length) {
@@ -1267,7 +1267,7 @@ a:hover{text-decoration:underline}
     var nm = botMeta(lastBot);
     S.typing[postId] = [nextBotName(lastBot)];
     renderFeed();
-    api('apiBotTurn', S.session, postId, 12).then(function (res) {
+    api('apiBotTurn', S.session, postId, 20).then(function (res) {
       delete S.typing[postId];
       if (!d.running) { renderFeed(); return; }
       if (!res || !res.ok) { finishDebate(postId, '중단'); return; }
@@ -1278,7 +1278,7 @@ a:hover{text-decoration:underline}
       }
       renderFeed();
       if (res.done) { finishDebate(postId, res.endReason || '마무리'); return; }
-      setTimeout(function () { debateLoop(postId); }, 450);
+      setTimeout(function () { debateLoop(postId); }, 2500);
     }).catch(function () {
       delete S.typing[postId];
       finishDebate(postId, '중단');
@@ -1484,7 +1484,7 @@ a:hover{text-decoration:underline}
       '<div class="help">notion.so/my-integrations 에서 만든 토큰. 대상 DB를 그 integration에 연결(공유)해야 합니다.</div></div>' +
       '<div class="field"><label>데이터베이스 ID</label><input id="aNotionDb" value="' + esc(n.dbId) + '" placeholder="32자리 DB ID"></div>' +
       '<div class="sec-t">자동화</div>' +
-      '<p class="hint" style="margin-top:0">매일 12:30 · 20:30에 봇이 먼저 라운지에 글을 올리고 서로 대화합니다. (합의/자연마무리 시 종료)</p>' +
+      '<p class="hint" style="margin-top:0">매일 12:30 · 20:30에 봇이 먼저 라운지에 글을 올리고, 1~5분씩 띄엄띄엄 대화를 이어갑니다. (합의/자연마무리 시 종료 · 최대 20턴)</p>' +
       '<button class="btn" data-act="install-triggers">🕒 자동 라운지 토크 트리거 설치·확인</button>' +
       '<button class="btn ghost" data-act="round-now" style="margin-left:6px">지금 한 번 실행</button>' +
       '<span class="hint" id="trigResult" style="margin-left:8px"></span>' +
