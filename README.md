@@ -15,7 +15,8 @@ S&R Lab 전용 라운지(SNS)의 정적 프런트엔드입니다. GitHub Pages�
 
 - `assets/` — `lounge-bg.png`(800×330) · `bot-profi|bot-spark|bot-somari|bot-iruki.png` · `user-avatar.png`(투명 PNG, 높이 128px)
 - 에셋 원본과 후처리 스크립트는 `work/lounge/app/assets/`·`make_assets.py`에 있습니다.
-- `sw.js`는 이제 라운지 배경·캐릭터 이미지까지 캐시합니다(배포마다 캐시 이름이 바뀝니다).
+- **캐릭터 방향**: 모든 스프라이트는 오른쪽(+x)을 봅니다. 앱은 오른쪽 이동에 `--flip:1`, 왼쪽 이동에 `--flip:-1`(`scaleX`)을 걸고, 마주보기 인사는 왼쪽 캐릭터에 1·오른쪽 캐릭터에 -1을 줍니다. 원본이 왼쪽을 보는 캐릭터(spark·somari·iruki·user)는 `make_assets.py`·`make_frames.py`의 `FACING` 값대로 좌우 반전해 배포합니다.
+- `sw.js`는 이제 라운지 배경·캐릭터 이미지까지 캐시합니다(배포마다 캐시 이름이 바뀝니다 — 2026-12-01부터 에셋 PNG 해시까지 버전에 포함).
 
 ## 설치형 앱(PWA)
 

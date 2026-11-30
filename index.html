@@ -1218,13 +1218,16 @@ a:hover{text-decoration:underline}
    * · @멘션·봇 토론: 관련 봇이 서로 가까운 좌표로 걸어가 마주 보고 서서 💬 생각 중… → 실제 답글 요약
    * · 클릭: 반짝임 + 한마디 말풍선 + 글쓰기 창에 @멘션 삽입 (접기/펼치기 토글 유지)
    */
+  /* 캐시 버스터 — 스프라이트 PNG를 갈아 끼운 배포(2026-12-01 좌우 방향 통일)를 설치형 앱이 아닌
+   * 일반 브라우저 탭에서도 바로 보이게 한다. GitHub Pages가 assets에 max-age=600을 주기 때문. */
+  var ASSET_V = '?v=20261201';
   var SPRITE = {
-    profi: 'assets/bot-profi.png',
-    spark: 'assets/bot-spark.png',
-    somari: 'assets/bot-somari.png',
-    iruki: 'assets/bot-iruki.png'
+    profi: 'assets/bot-profi.png' + ASSET_V,
+    spark: 'assets/bot-spark.png' + ASSET_V,
+    somari: 'assets/bot-somari.png' + ASSET_V,
+    iruki: 'assets/bot-iruki.png' + ASSET_V
   };
-  var SPRITE_USER = 'assets/user-avatar.png';
+  var SPRITE_USER = 'assets/user-avatar.png' + ASSET_V;
   var FLOOR = { x0: 9, x1: 91, y0: 69, y1: 91 };   /* 캐릭터 발끝이 움직일 수 있는 방 안 바닥 범위(%) */
 
   /* 표정·걷기 프레임 — make_frames.py가 6포즈 시트에서 잘라 만든 {id}-{kind}.png
@@ -1368,7 +1371,7 @@ a:hover{text-decoration:underline}
       '</div>' +
       '<div class="stage-body">' +
       '<div class="stage-room" id="stageRoom">' +
-      '<img class="stage-art" src="assets/lounge-bg.png" alt="" width="800" height="330" draggable="false" onerror="this.style.display=\'none\'">' +
+      '<img class="stage-art" src="assets/lounge-bg.png' + ASSET_V + '" alt="" width="800" height="330" draggable="false" onerror="this.style.display=\'none\'">' +
       '<div class="stage-light" aria-hidden="true"></div>' +
       '<div class="stage-vignette" aria-hidden="true"></div>' +
       '<button class="stage-hot" data-act="board" title="라운지 미니 현황판 — 오늘의 글·댓글·가장 활발한 봇" aria-label="라운지 미니 현황판"></button>' +
@@ -1384,7 +1387,7 @@ a:hover{text-decoration:underline}
 
   /* ---------------------------------------------------------- 표정·걷기 프레임 */
   function stageBaseSrc(id) { return id === 'self' ? SPRITE_USER : spriteFor(id); }
-  function frameSrc(id, kind) { return 'assets/' + (id === 'self' ? 'user' : id) + '-' + kind + '.png'; }
+  function frameSrc(id, kind) { return 'assets/' + (id === 'self' ? 'user' : id) + '-' + kind + '.png' + ASSET_V; }
   function stageFrameOk(src) { return SPRITE_OK[src] !== false; }
 
   function stagePreloadFrames() {
