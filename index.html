@@ -1661,7 +1661,7 @@ a:hover{text-decoration:underline}
     }
 
     return '<article class="comic-panel' + (pending ? ' pending' : '') + (p.failed ? ' failed' : '') + '" data-post="' + esc(p.id) + '">' +
-      '<div class="cp-head" style="background-position:' + pos + '% bottom">' +
+      '<div class="cp-head" style="background-position:' + pos + '% 38%">' +
       '<span class="cp-no">컷 ' + (idx + 1) + '</span>' +
       '<span class="cp-ch">' + esc((ch.emoji || '') + ' ' + (ch.label || p.channel)) + '</span>' +
       '<span class="cp-time" title="' + esc(fullTime(p.createdAt)) + '">' + timeAgo(p.createdAt) + '</span>' +
