@@ -202,8 +202,25 @@ a:hover{text-decoration:underline}
 }
 .who-line .time{font-size:11px;color:var(--text-3)}
 .ch-badge{font-size:11px;color:var(--text-2);background:var(--surface-2);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
-.post-more{margin-left:auto;color:var(--text-3);padding:2px 4px;border-radius:6px}
+.post-more{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;color:var(--text-3);padding:0;border-radius:8px;flex:none}
 .post-more:hover{background:var(--surface-2);color:var(--text)}
+.post-more.on{background:var(--surface-2);color:var(--text)}
+/* 글 카드 헤더 ⋮ 더보기 메뉴 */
+.post-menu{position:relative;margin-left:auto;flex:none}
+.post-menu-list{
+  display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:40;min-width:124px;padding:5px;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg)
+}
+.post-menu.open .post-menu-list{display:block;animation:pop .13s ease both}
+.post-menu-list .mi{
+  display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border-radius:8px;
+  font-size:13px;color:var(--text);text-align:left;white-space:nowrap
+}
+.post-menu-list .mi:hover{background:var(--surface-2)}
+.post-menu-list .mi svg{width:15px;height:15px;flex:none;color:var(--text-2)}
+.post-menu-list .mi.danger{color:var(--rose)}
+.post-menu-list .mi.danger svg{color:var(--rose)}
+.post-menu-list .mi.danger:hover{background:rgba(194,94,127,.1)}
 .post-body{margin:10px 0 0 51px;font-size:15px;line-height:1.68;word-break:break-word;white-space:pre-wrap}
 .post-body .tag{color:var(--accent);font-weight:600;cursor:pointer}
 .post-body .mention{color:var(--accent-2);font-weight:650;background:var(--accent-soft);padding:0 3px;border-radius:4px}
@@ -438,6 +455,20 @@ a:hover{text-decoration:underline}
   .atts img{height:120px}
 }
 
+/* 모바일: 하단 액션 줄을 항상 한 줄로 */
+@media (max-width:600px){
+  .post-actions{gap:0;margin-top:10px;padding-top:7px;flex-wrap:nowrap}
+  .post-actions .act{padding:6px 8px;font-size:12px;gap:5px}
+  .post-actions .act.notion{font-size:12px;padding:6px 7px}
+  .post-actions .act.react-btn .rx-emoji{font-size:13px}
+}
+@media (max-width:420px){
+  .post-actions .act{padding:6px 7px}
+}
+@media (max-width:400px){
+  .post-actions .act.notion .lbl{display:none}
+}
+
   </style>
 </head>
 <body>
@@ -460,7 +491,7 @@ a:hover{text-decoration:underline}
     theme: 'light', ready: false, polling: null,
     composer: { channel: 'research', botAuto: true, debate: true, atts: [] },
     openThreads: {}, drafts: {}, typing: {}, debate: {},
-    editing: {}, reactBar: {}, isAdmin: false, adminCode: '',
+    editing: {}, reactBar: {}, menu: '', isAdmin: false, adminCode: '',
     authMode: 'join', admin: null, modal: null, busy: {}
   };
 
@@ -1044,6 +1075,7 @@ a:hover{text-decoration:underline}
       '<span class="ch-badge">' + esc((ch.emoji || '') + ' ' + (ch.label || p.channel)) + '</span>' +
       '</div></div>' +
       (pending ? '<span class="time">전송 중…</span>' : '') +
+      moreMenuHTML(p, canEdit && !editing, canDelete && !editing) +
       '</div>' +
       bodyHTML +
       (editing ? '' : ((p.tags || []).length ? '<div class="post-tags">' + p.tags.map(function (t) { return '<span class="t" data-act="tag" data-v="' + esc(t) + '">#' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
@@ -1053,13 +1085,24 @@ a:hover{text-decoration:underline}
       reactBtn +
       '<button class="act" data-act="comment-toggle" data-id="' + esc(p.id) + '" title="댓글">' + chatIcon() + '<span>' + (p.commentCount || 0) + '</span></button>' +
       '<button class="act' + (marked ? ' marked' : '') + '" data-act="bookmark" data-id="' + esc(p.id) + '" title="북마크">' + bookmarkIcon() + '</button>' +
-      '<button class="act notion" data-act="notion" data-id="' + esc(p.id) + '" title="AI로 4단 구조 정리 후 노션에 페이지 생성">📌 노션으로 승격</button>' +
+      '<button class="act notion" data-act="notion" data-id="' + esc(p.id) + '" title="AI로 4단 구조 정리 후 노션에 페이지 생성">📌 <span class="lbl">노션으로 승격</span></button>' +
       '<button class="act' + (S.debate[p.id] && S.debate[p.id].running ? ' on' : '') + '" data-act="debate" data-id="' + esc(p.id) + '" title="봇들끼리 대화를 이어갑니다">🤖 봇 토론</button>' +
-      (canEdit ? '<button class="act" data-act="edit-start" data-id="' + esc(p.id) + '" title="글 수정">' + pencilIcon() + '<span>수정</span></button>' : '') +
-      (canDelete ? '<button class="act danger" data-act="delete-post" data-id="' + esc(p.id) + '" title="글 삭제">' + trashIcon() + '<span>삭제</span></button>' : '') +
       '</div>' +
       ((comments.length || open || typingHTML || debateBar) ? '<div class="thread">' + cmts + typingHTML + commentFormHTML(p) + debateBar + '</div>' : '') +
       '</article>';
+  }
+
+  /* 헤더 우측 상단 ⋮ 더보기 메뉴 — 수정·삭제 권한이 있는 글에만 */
+  function moreMenuHTML(p, canEdit, canDelete) {
+    if (!canEdit && !canDelete) return '';
+    var id = esc(p.id);
+    var open = String(S.menu) === String(p.id);
+    return '<div class="post-menu' + (open ? ' open' : '') + '" data-menu="' + id + '">' +
+      '<button class="post-more' + (open ? ' on' : '') + '" data-act="post-menu" data-id="' + id + '" title="더보기" aria-label="더보기" aria-haspopup="menu" aria-expanded="' + (open ? 'true' : 'false') + '">' + moreIcon() + '</button>' +
+      '<div class="post-menu-list" role="menu">' +
+      (canEdit ? '<button class="mi" role="menuitem" data-act="edit-start" data-id="' + id + '">' + pencilIcon() + '<span>수정</span></button>' : '') +
+      (canDelete ? '<button class="mi danger" role="menuitem" data-act="delete-post" data-id="' + id + '">' + trashIcon() + '<span>삭제</span></button>' : '') +
+      '</div></div>';
   }
 
   /* 본인 글 인라인 편집기 */
@@ -1103,6 +1146,7 @@ a:hover{text-decoration:underline}
   }
 
   function heartIcon() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.3S3.6 15.2 3.6 9.3A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.4 3.1c0 5.9-8.4 11-8.4 11Z"/></svg>'; }
+  function moreIcon() { return '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none"><circle cx="12" cy="5.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/></svg>'; }
   function pencilIcon() { return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="M13.5 6.5 17.5 10.5"/></svg>'; }
   function trashIcon() { return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8h6V7M6.5 7l.8 12.2a1.4 1.4 0 0 0 1.4 1.3h6.6a1.4 1.4 0 0 0 1.4-1.3L17.5 7"/><path d="M10.5 11v6M13.5 11v6"/></svg>'; }
   function chatIcon() { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12a7.4 7.4 0 0 1-7.5 7.2 7.9 7.9 0 0 1-3.3-.7L4.5 20l1.4-4.2A7.2 7.2 0 1 1 20 12Z"/></svg>'; }
@@ -1117,11 +1161,15 @@ a:hover{text-decoration:underline}
 
   function onClick(e) {
     var t = e.target.closest ? e.target.closest('[data-act]') : null;
+    /* 열린 ⋮ 메뉴: 바깥(또는 다른 글 메뉴)을 누르면 닫는다 */
+    var inMenu = e.target.closest ? e.target.closest('[data-menu]') : null;
+    if (S.menu && (!inMenu || inMenu.getAttribute('data-menu') !== String(S.menu))) closeMenu();
     if (!t) return;
     var act = t.getAttribute('data-act');
     var id = t.getAttribute('data-id');
     var v = t.getAttribute('data-v');
 
+    if (act === 'post-menu') { S.menu = String(S.menu) === String(id) ? '' : String(id); renderFeed(); return; }
     if (act === 'theme') { applyTheme(S.theme === 'dark' ? 'light' : 'dark'); return; }
     if (act === 'comp-ch') { S.composer.channel = v; refreshComposer(); return; }
     if (act === 'ch') { S.filter = v; S.tagFilter = ''; renderLeft(); renderMobile(); renderFeed(); if (window.innerWidth < 860) window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
@@ -1134,12 +1182,12 @@ a:hover{text-decoration:underline}
     if (act === 'like') { toggleLike(id); return; }
     if (act === 'react-toggle') { toggleReactBar(id); return; }
     if (act === 'react') { sendReaction(id, v); return; }
-    if (act === 'edit-start') { beginEdit(id); return; }
+    if (act === 'edit-start') { S.menu = ''; beginEdit(id); return; }
     if (act === 'edit-ch') { setEditChannel(id, v); return; }
     if (act === 'edit-cancel') { cancelEdit(id); return; }
     if (act === 'edit-save') { saveEdit(id); return; }
     if (act === 'edit-history') { openEditHistory(id); return; }
-    if (act === 'delete-post') { confirmDeletePost(id); return; }
+    if (act === 'delete-post') { S.menu = ''; confirmDeletePost(id); return; }
     if (act === 'delete-comment') { confirmDeleteComment(id, t.getAttribute('data-post')); return; }
     if (act === 'confirm-yes') { runConfirm(); return; }
     if (act === 'bookmark') { toggleBookmark(id); return; }
@@ -1173,8 +1221,14 @@ a:hover{text-decoration:underline}
     if (act === 'search-clear') { S.query = ''; var si = $('#searchInput'); if (si) si.value = ''; renderFeed(); return; }
   }
 
+  function closeMenu() {
+    if (!S.menu) return;
+    S.menu = '';
+    renderFeed();
+  }
+
   function onKey(e) {
-    if (e.key === 'Escape') { closeModal(); return; }
+    if (e.key === 'Escape') { if (S.menu) { closeMenu(); } closeModal(); return; }
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       var draftEl = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-draft');
       if (draftEl) { e.preventDefault(); sendComment(draftEl); }
