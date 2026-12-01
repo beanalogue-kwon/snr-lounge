@@ -830,7 +830,7 @@ a:hover{text-decoration:underline}
 <body>
   <div id="root"></div>
   <script>
-    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.2.0"};
+    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.2.1"};
   </script>
   <script>
 /* S&R Lounge — client */
@@ -903,7 +903,8 @@ a:hover{text-decoration:underline}
     apiAdminGet: function (a) { return { code: a[1] }; },
     apiAdminSave: function (a) { return { code: a[1], patch: a[2] || {} }; },
     apiAdminTestAi: function (a) { return { code: a[1] }; },
-    apiAdminTriggers: function (a) { return { code: a[1], runNow: !!a[2] }; }
+    apiAdminTriggers: function (a) { return { code: a[1], runNow: !!a[2] }; },
+    apiAdminSchedule: function (a) { return { code: a[1], force: !!a[2] }; }
   };
 
   function actionOf(fn) {
@@ -2640,6 +2641,8 @@ a:hover{text-decoration:underline}
     if (act === 'test-ai') { testAi(); return; }
     if (act === 'install-triggers') { installTriggers(); return; }
     if (act === 'round-now') { installTriggers(true); return; }
+    if (act === 'toggle-schedule') { toggleScheduleShare(); return; }
+    if (act === 'refresh-schedule') { refreshSchedule(); return; }
     if (act === 'mention') { insertMention(v); return; }
     if (act === 'copy-md') { copyMarkdown(); return; }
     if (act === 'create-notion') { createNotionPage(); return; }
@@ -3303,7 +3306,7 @@ a:hover{text-decoration:underline}
     var a = S.admin;
     var s = a.settings, ai = a.ai, n = a.notion;
     var body = '' +
-      '<div class="modal wide"><div class="modal-head"><div><h3>⚙ 관리자 설정</h3><p>랩 운영 설정 · AI · 노션 연동</p></div>' +
+      '<div class="modal wide"><div class="modal-head"><div><h3>⚙ 관리자 설정</h3><p>랩 운영 설정 · AI · 노션 · 봇 컨텍스트</p></div>' +
       '<button class="close" data-act="close-modal">✕</button></div><div class="modal-body">' +
       '<div class="sec-t">라운지</div>' +
       '<div class="row2"><div class="field"><label>초대코드</label><input id="aInvite" value="' + esc(s.inviteCode) + '"></div>' +
@@ -3321,6 +3324,7 @@ a:hover{text-decoration:underline}
       '<div class="field"><label>Notion Integration Token</label><input id="aNotionToken" type="password" placeholder="' + (n.configured ? '•••••• (저장됨, 변경할 때만 입력)' : 'secret_… 또는 ntn_…') + '">' +
       '<div class="help">notion.so/my-integrations 에서 만든 토큰. 대상 DB를 그 integration에 연결(공유)해야 합니다.</div></div>' +
       '<div class="field"><label>데이터베이스 ID</label><input id="aNotionDb" value="' + esc(n.dbId) + '" placeholder="32자리 DB ID"></div>' +
+      scheduleAdminHTML(a.schedule) +
       '<div class="sec-t">자동화</div>' +
       '<p class="hint" style="margin-top:0">매일 12:30 · 20:30에 봇이 먼저 라운지에 글을 올리고, 1~5분씩 띄엄띄엄 대화를 이어갑니다. (합의/자연마무리 시 종료 · 최대 20턴)</p>' +
       '<button class="btn" data-act="install-triggers">🕒 자동 라운지 토크 트리거 설치·확인</button>' +
@@ -3330,6 +3334,59 @@ a:hover{text-decoration:underline}
       '<button class="btn ghost" data-act="close-modal" style="margin-left:auto">닫기</button></div></div>';
     $('#modalRoot').innerHTML = body;
     modalOpen(body);
+  }
+
+  /* 봇 컨텍스트(교수님 일정·할 일) 설정 섡션 */
+  function scheduleAdminHTML(sch) {
+    sch = sch || {};
+    var cfg = sch.configured || {};
+    var meta = sch.meta || {};
+    var share = !!sch.share;
+    function stateText(on, kind) {
+      if (!on) return { label: '미설정', cls: 'off' };
+      if (meta[kind] === 'error') return { label: '오류', cls: 'off' };
+      if (meta[kind] === 'ok') return { label: kind === 'ical' ? (meta.eventCount || 0) + '건' : (meta.taskCount || 0) + '건', cls: 'on' };
+      return { label: '대기', cls: 'off' };
+    }
+    var cal = stateText(cfg.ical, 'ical'), noti = stateText(cfg.notion, 'notion');
+    var when = sch.atKst ? String(sch.atKst).replace(/^\d{4}-/, '') + ' 갱신' : '아직 안 읽음';
+    return '<div class="sec-t">봇 컨텍스트 (일정·할 일)</div>' +
+      '<div class="field"><label>봇에게 내 일정·할 일 공유</label>' +
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+      '<button class="btn ' + (share ? 'dark' : '') + '" data-act="toggle-schedule" aria-pressed="' + (share ? 'true' : 'false') + '">' + (share ? '🔔 공유 중 · 끄기' : '🔕 공유 안 함 · 켜기') + '</button>' +
+      '<span class="badge-status ' + cal.cls + '">구글 캘린더 ' + cal.label + '</span>' +
+      '<span class="badge-status ' + noti.cls + '">노션 할 일 ' + noti.label + '</span></div>' +
+      '<div class="help">오늘부터 7일 안의 일정과 끝나지 않은 할 일·마감을 봇 4명이 참고합니다. 끄면 봇 프롬프트에 넣지 않고, 켜면 다시 넣습니다. 10분마다 새로 읽습니다.</div></div>' +
+      '<div class="field"><label>봇이 지금 보는 내용 <span class="hint" style="font-weight:400;margin:0"> · ' + esc(when) + '</span></label>' +
+      '<pre id="schedCtx" style="max-height:190px;overflow:auto;margin:0;padding:10px;border-radius:10px;background:#f6f4ef;color:#1f2a27;border:1px solid #e2ddd2;font-size:11.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word">' + esc(sch.text || '아직 읽지 않았습니다.') + '</pre>' +
+      '<div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn" data-act="refresh-schedule">지금 새로고침</button><span class="hint" id="schedResult" style="margin:0"></span></div>' +
+      ((meta.errors && meta.errors.length) ? '<div class="help" style="color:#b4452f">' + esc(meta.errors.join(' / ')) + '</div>' : '') +
+      '</div>';
+  }
+
+  function toggleScheduleShare() {
+    var cur = !!(S.admin && S.admin.schedule && S.admin.schedule.share);
+    api('apiAdminSave', S.session, S._adminCode, { shareSchedule: !cur }).then(function (res) {
+      if (!(res && res.ok)) { toast((res && res.error) || '바꾸지 못했습니다.', true); return; }
+      toast(cur ? '봇에게 일정·할 일 공유를 껐습니다.' : '봇에게 일정·할 일 공유를 켰습니다.');
+      api('apiAdminGet', S.session, S._adminCode).then(function (r2) {
+        if (r2 && r2.ok) { S.admin = r2; renderAdmin(); }
+      });
+    }).catch(function () { toast('바꾸지 못했습니다.', true); });
+  }
+
+  function refreshSchedule() {
+    var out = $('#schedResult');
+    if (out) out.textContent = '새로 읽는 중… (최대 15초)';
+    api('apiAdminSchedule', S.session, S._adminCode, true).then(function (res) {
+      if (res && res.ok) {
+        if (S.admin) {
+          S.admin.schedule = { share: res.share, configured: res.configured, meta: res.meta, atKst: res.atKst, text: res.text };
+        }
+        renderAdmin();
+        toast('일정·할 일을 새로 읽었습니다.');
+      } else if (out) out.textContent = (res && res.error) || '실패';
+    }).catch(function () { if (out) out.textContent = '실패'; });
   }
 
   function saveAdmin() {
