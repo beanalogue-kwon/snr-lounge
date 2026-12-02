@@ -116,7 +116,18 @@ a:hover{text-decoration:underline}
 
 /* ---------- layout ---------- */
 .layout{max-width:var(--maxw);margin:0 auto;padding:22px 20px 90px;display:grid;grid-template-columns:236px minmax(0,1fr) 300px;gap:24px;align-items:start}
-.rail{position:sticky;top:calc(var(--header-h) + 18px);display:flex;flex-direction:column;gap:14px}
+.rail{
+  position:sticky;top:calc(var(--header-h) + 18px);display:flex;flex-direction:column;gap:14px;
+  /* 피드와 독립 스크롤: 화면 높이에 맞춰 레일만 따로 내려간다(태블릿 가로·데스크톱 2단). */
+  max-height:calc(100vh - var(--header-h) - 36px);
+  max-height:calc(100dvh - var(--header-h) - 36px);
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;padding-right:2px
+}
+.rail::-webkit-scrollbar{width:6px;height:6px}
+.rail::-webkit-scrollbar-track{background:transparent}
+.rail::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:999px}
+.rail::-webkit-scrollbar-thumb:hover{background:var(--text-3)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
 .panel h4{margin:0 0 10px;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--text-3);font-weight:700}
 .nav-item{
@@ -2658,25 +2669,33 @@ a:hover{text-decoration:underline}
       (comicTagsHTML(p) ? '<div class="cp-tags">' + comicTagsHTML(p) + '</div>' : '') +
       '</div></div>';
 
-    var photos = (p.attachments || []).map(function (a) {
-      var isImg = String(a.mimeType || '').indexOf('image/') === 0;
-      if (isImg) {
-        var src = a.view || a.url;
-        return '<img class="cp-photo" src="' + esc(src) + '" alt="' + esc(a.name) + '" loading="lazy" data-act="lightbox" data-src="' + esc(src) + '">';
-      }
-      return '<a class="cp-file" href="' + esc(a.url) + '" target="_blank" rel="noopener">' + fileIcon(a.name) + ' ' + esc(a.name) + '</a>';
-    }).join('');
+    /* 첨부 사진·파일은 본문 말풍선 바로 뒤, 댓글 말풍선보다 앞에 놓는다(텍스트 보기와 같은 순서: 본문 → 첨부 → 댓글). */
+    function attsHTML(list) {
+      return (list || []).map(function (a) {
+        var isImg = String(a.mimeType || '').indexOf('image/') === 0;
+        if (isImg) {
+          var src = a.view || a.url;
+          return '<img class="cp-photo" src="' + esc(src) + '" alt="' + esc(a.name) + '" loading="lazy" data-act="lightbox" data-src="' + esc(src) + '">';
+        }
+        return '<a class="cp-file" href="' + esc(a.url) + '" target="_blank" rel="noopener">' + fileIcon(a.name) + ' ' + esc(a.name) + '</a>';
+      }).join('');
+    }
 
+    var photos = attsHTML(p.attachments);
+
+    /* 댓글 말풍선은 본문·첨부 뒤에 이어 붙인다. 댓글에 첨부가 있으면 그 말풍선 바로 뒤에 둔다. */
+    var cmtLines = '';
     comments.forEach(function (c, i) {
       var cb = c.isBot ? botMeta(c.botId) : null;
       var src = c.isBot ? (spriteFor(c.botId) || SPRITE_USER) : SPRITE_USER;
-      lines += '<div class="cp-line' + (i % 2 ? ' right' : '') + '">' +
+      cmtLines += '<div class="cp-line' + (i % 2 ? ' right' : '') + '">' +
         '<span class="cp-face"><img src="' + esc(src) + '" alt="" loading="lazy"></span>' +
         '<div class="cp-bubble">' +
         '<b class="cp-who">' + esc(c.authorName) + '</b>' +
         (c.isBot ? '<span class="cp-badge">BOT</span>' : '') +
         '<div class="cp-text">' + fmtCmt(c.body) + '</div>' +
-        '</div></div>';
+        '</div></div>' +
+        attsHTML(c.attachments);
     });
 
     var typing = (S.typing[p.id] || []);
@@ -2698,7 +2717,7 @@ a:hover{text-decoration:underline}
       '<span class="cp-time" title="' + esc(fullTime(p.createdAt)) + '">' + timeAgo(p.createdAt) + '</span>' +
       '<img class="cp-hero" src="' + esc(comicSpriteOf(p)) + '" alt="" loading="lazy">' +
       '</div>' +
-      '<div class="cp-body">' + lines + photos + typingHTML + '</div>' +
+      '<div class="cp-body">' + lines + photos + cmtLines + typingHTML + '</div>' +
       reactSumHTML(p) +
       '<div class="cp-foot">' + reactBarHTML(p) +
       '<button class="act" data-act="comment-toggle" data-id="' + esc(p.id) + '" title="댓글">' + chatIcon() + '<span>' + (p.commentCount || 0) + '</span></button>' +
