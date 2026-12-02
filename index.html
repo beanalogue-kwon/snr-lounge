@@ -423,6 +423,27 @@ a:hover{text-decoration:underline}
 .join-bots .jb{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-2);border:1px solid var(--line);border-radius:999px;padding:4px 9px 4px 4px;background:var(--surface-2)}
 .err{font-size:12px;color:var(--rose);margin:10px 0 0;min-height:16px}
 
+/* 가입 신청 · 로그인 (4자리 PIN) */
+.auth-tabs{display:flex;gap:4px;padding:4px;margin:0 0 14px;border-radius:12px;background:var(--surface-3);border:1px solid var(--line)}
+.auth-tabs button{flex:1;padding:8px 10px;border-radius:9px;font-size:13px;font-weight:650;color:var(--text-3)}
+.auth-tabs button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.pin-input{letter-spacing:.38em;font-weight:700;text-align:center;font-size:16px}
+.auth-done{text-align:center;padding:6px 0 2px}
+.auth-done .big{font-size:32px;line-height:1.1}
+.auth-done h2{margin:8px 0 0;font-size:18px;letter-spacing:-.3px}
+.cnt-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--rose);color:#fff;font-size:10px;font-weight:700;vertical-align:1px}
+
+/* 관리자 · 회원 승인/관리 */
+.mem-group{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--text-3);font-weight:700;margin:0 0 4px}
+.mem-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.mem-row:last-child{border-bottom:0}
+.mem-who{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.mem-t{min-width:0}
+.mem-t b{display:block;font-size:13px;line-height:1.25}
+.mem-t span{font-size:11px;color:var(--text-3)}
+.mem-act{display:flex;gap:6px;flex:0 0 auto}
+.btn.sm{font-size:11.5px;padding:5px 9px;border-radius:8px}
+
 /* toast */
 .toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center}
 .toast{background:var(--slate);color:#F2EFE4;font-size:12.5px;padding:9px 16px;border-radius:999px;box-shadow:var(--shadow-lg);animation:pop .2s ease both}
@@ -830,7 +851,7 @@ a:hover{text-decoration:underline}
 <body>
   <div id="root"></div>
   <script>
-    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.2.1"};
+    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.3.0"};
   </script>
   <script>
 /* S&R Lounge — client */
@@ -850,7 +871,7 @@ a:hover{text-decoration:underline}
     editing: {}, reactBar: {}, menu: '', isAdmin: false, adminCode: '',
     stage: { open: true, think: {}, say: {}, replyAt: {}, lastIdle: 0, lastWalk: 0, pos: {}, face: {}, mood: {}, step: {}, zoneAt: {}, zone: {}, pet: {}, greetAt: 0, pauseUntil: 0, meet: null, meetAt: 0, _wt: {}, _meT: 0, _moodT: {} }, board: '',
     view: 'text',
-    authMode: 'join', admin: null, modal: null, busy: {}
+    authMode: 'login', admin: null, adminUsers: null, modal: null, busy: {}
   };
 
   /* 이모지 반응 5종 — 서버 REACTIONS와 같은 순서·id */
@@ -884,6 +905,13 @@ a:hover{text-decoration:underline}
   // 구 코드가 google.script.run 함수명 + 위치 인자로 호출하던 자리를 그대로 살린다.
   var API_ARGS = {
     apiJoin: function (a) { return { nickname: a[0], role: a[1], code: a[2] }; },
+    apiSignup: function (a) { return { nickname: a[0], role: a[1], pin: a[2] }; },
+    apiLogin: function (a) { return { nickname: a[0], pin: a[1] }; },
+    apiAdminUsers: function (a) { return { code: a[1] }; },
+    apiAdminUserAction: function (a) {
+      var d = a[2] || {};
+      return { code: a[1], userId: d.userId, action: d.action, pin: d.pin };
+    },
     apiResume: function () { return {}; },
     apiSwapUser: function (a) { return { nickname: a[1], role: a[2] }; },
     apiFeed: function () { return {}; },
@@ -1119,48 +1147,90 @@ a:hover{text-decoration:underline}
     var bots = (settings.bots || []).map(function (b) {
       return '<span class="jb"><span style="font-size:13px">' + esc(b.emoji) + '</span><b>' + esc(b.name) + '</b></span>';
     }).join('');
+    var roleOpts = ['교수', '연구원', '대학원생', '학부생', 'Staff'].map(function (r) {
+      return '<option' + (r === '대학원생' ? ' selected' : '') + '>' + r + '</option>';
+    }).join('');
     var html = '' +
       '<div class="join-wrap"><div class="join-card">' +
       '<div class="join-brand"><div class="brand-mark">S&amp;R</div><div><h1>S&amp;R Lounge</h1><p>S&amp;R Lab 전용 라운지</p></div></div>' +
-      '<p class="lead">연구실 사람들과 AI 봇 네 명이 함께 쓰는 폐쇄형 라운지입니다.<br>초대코드와 닉네임만 있으면 바로 들어올 수 있어요.</p>' +
-      '<form id="joinForm" autocomplete="off">' +
-      '<div class="field"><label for="jNick">닉네임</label><input id="jNick" maxlength="20" placeholder="예: 권찬영" required></div>' +
-      '<div class="row2"><div class="field"><label for="jRole">역할</label><select id="jRole">' +
-      '<option>교수</option><option>연구원</option><option selected>대학원생</option><option>학부생</option><option>Staff</option></select></div>' +
-      '<div class="field"><label for="jCode">초대코드</label><input id="jCode" maxlength="30" placeholder="초대코드" required></div></div>' +
-      '<button class="btn dark" style="width:100%;justify-content:center;padding:11px;margin-top:4px" type="submit" id="joinBtn">라운지 입장</button>' +
-      '<p class="err" id="joinErr">' + esc(errText || '') + '</p>' +
+      '<p class="lead">연구실 사람들과 AI 봇 네 명이 함께 쓰는 폐쇄형 라운지입니다.<br>이름과 4자리 PIN으로 들어오세요.</p>' +
+      '<div class="auth-tabs"><button type="button" class="on" data-act="auth-tab" data-v="login">로그인</button>' +
+      '<button type="button" data-act="auth-tab" data-v="signup">가입 신청</button></div>' +
+      '<form id="authForm" autocomplete="off">' +
+      '<div class="auth-pane" data-pane="login">' +
+      '<div class="field"><label for="lNick">이름(닉네임)</label><input id="lNick" maxlength="20" placeholder="예: 권찬영" required></div>' +
+      '<div class="field"><label for="lPin">4자리 PIN</label><input id="lPin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" required></div>' +
+      '</div>' +
+      '<div class="auth-pane hidden" data-pane="signup">' +
+      '<div class="field"><label for="sNick">이름(닉네임)</label><input id="sNick" maxlength="20" placeholder="예: 김연구"></div>' +
+      '<div class="row2"><div class="field"><label for="sRole">역할</label><select id="sRole">' + roleOpts + '</select></div>' +
+      '<div class="field"><label for="sPin">4자리 PIN</label><input id="sPin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••"></div></div>' +
+      '<p class="hint" style="margin:-2px 0 0">PIN은 교수님이 초기화해 줄 수 있습니다. 신청하면 교수님 승인 뒤에 들어올 수 있어요.</p>' +
+      '</div>' +
+      '<button class="btn dark" style="width:100%;justify-content:center;padding:11px;margin-top:8px" type="submit" id="authBtn">로그인</button>' +
+      '<p class="err" id="authErr">' + esc(errText || '') + '</p>' +
       '</form>' +
       '<div class="join-bots">' + bots + '</div>' +
       '<p class="hint" style="margin:0">⚠️ 대외비 환자정보·IRB 원문은 올리지 마세요.</p>' +
       '</div></div>' +
       '<div class="toasts" id="toasts"></div>';
     $('#root').innerHTML = html;
-    var form = $('#joinForm');
-    if (form) form.addEventListener('submit', doJoin);
-    setTimeout(function () { var n = $('#jNick'); if (n) n.focus(); }, 50);
+    var form = $('#authForm');
+    if (form) form.addEventListener('submit', doAuth);
+    S.authMode = 'login';
+    setTimeout(function () { var n = $('#lNick'); if (n) n.focus(); }, 50);
   }
 
-  function doJoin(e) {
+  function setAuthMode(mode) {
+    S.authMode = mode === 'signup' ? 'signup' : 'login';
+    $all('.auth-tabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === S.authMode); });
+    $all('.auth-pane').forEach(function (p) { p.classList.toggle('hidden', p.getAttribute('data-pane') !== S.authMode); });
+    var btn = $('#authBtn');
+    if (btn) { btn.textContent = S.authMode === 'signup' ? '가입 신청' : '로그인'; }
+    var err = $('#authErr');
+    if (err) err.textContent = '';
+    var target = S.authMode === 'signup' ? $('#sNick') : $('#lNick');
+    if (target) target.focus();
+  }
+
+  function doAuth(e) {
     if (e) e.preventDefault();
-    var nick = ($('#jNick') || {}).value || '';
-    var role = ($('#jRole') || {}).value || '대학원생';
-    var code = ($('#jCode') || {}).value || '';
-    var btn = $('#joinBtn');
-    var err = $('#joinErr');
-    if (btn) { btn.disabled = true; btn.textContent = '들어가는 중…'; }
-    api('apiJoin', nick.trim(), role, code.trim()).then(function (res) {
+    var signup = S.authMode === 'signup';
+    var nick = String(((signup ? $('#sNick') : $('#lNick')) || {}).value || '').trim();
+    var pin = String(((signup ? $('#sPin') : $('#lPin')) || {}).value || '').trim();
+    var role = ($('#sRole') || {}).value || '대학원생';
+    var btn = $('#authBtn'), err = $('#authErr');
+    if (!nick) { if (err) err.textContent = '이름(닉네임)을 입력해 주세요.'; return; }
+    if (!/^\d{4}$/.test(pin)) { if (err) err.textContent = '4자리 숫자 PIN을 입력해 주세요.'; return; }
+    if (btn) { btn.disabled = true; btn.textContent = signup ? '신청 중…' : '로그인 중…'; }
+    var reset = function (msg) {
+      if (err) err.textContent = msg;
+      if (btn) { btn.disabled = false; btn.textContent = signup ? '가입 신청' : '로그인'; }
+    };
+    var req = signup ? api('apiSignup', nick, role, pin) : api('apiLogin', nick, pin);
+    req.then(function (res) {
+      if (res && res.ok && signup) { showSignupDone(res.message); return; }
       if (res && res.ok) {
         try { localStorage.setItem(LS.session, res.session); localStorage.setItem(LS.user, JSON.stringify(res.user)); } catch (e2) {}
         enter(res, false);
-      } else {
-        if (err) err.textContent = (res && res.error) || '입장하지 못했습니다.';
-        if (btn) { btn.disabled = false; btn.textContent = '라운지 입장'; }
+        return;
       }
-    }).catch(function (e3) {
-      if (err) err.textContent = '연결에 실패했습니다. 잠시 후 다시 시도해 주세요.';
-      if (btn) { btn.disabled = false; btn.textContent = '라운지 입장'; }
+      reset((res && res.error) || (signup ? '가입 신청을 하지 못했습니다.' : '로그인하지 못했습니다.'));
+    }).catch(function () {
+      reset('연결에 실패했습니다. 잠시 후 다시 시도해 주세요.');
     });
+  }
+
+  /* 가입 신청 직후 안내 화면 */
+  function showSignupDone(msg) {
+    $('#root').innerHTML = '' +
+      '<div class="join-wrap"><div class="join-card">' +
+      '<div class="join-brand"><div class="brand-mark">S&amp;R</div><div><h1>S&amp;R Lounge</h1><p>S&amp;R Lab 전용 라운지</p></div></div>' +
+      '<div class="auth-done"><div class="big">📨</div><h2>가입 신청이 완료되었어요</h2>' +
+      '<p class="lead" style="margin-top:8px">' + esc(msg || '가입 신청이 완료되었습니다. 교수님 승인 후 로그인할 수 있습니다.') + '</p>' +
+      '<p class="hint">승인이 되면 이름과 4자리 PIN으로 로그인하세요.</p></div>' +
+      '<button class="btn dark" style="width:100%;justify-content:center;padding:11px;margin-top:16px" data-act="auth-back">로그인 화면으로</button>' +
+      '</div></div><div class="toasts" id="toasts"></div>';
   }
 
   function enter(res, resumed) {
@@ -2181,7 +2251,8 @@ a:hover{text-decoration:underline}
       '<div class="panel"><div class="profile-card">' + avatar(S.user.nickname) +
       '<div class="meta"><b>' + esc(S.user.nickname) + '</b><span>' + esc(S.user.role) + ' · ' + S.members.length + '명 참여 중</span></div></div>' +
       '<button class="btn ghost" style="width:100%;margin-top:10px;font-size:12px" data-act="profile">프로필 · 사용자 전환</button>' +
-      '<button class="btn ghost" style="width:100%;margin-top:6px;font-size:12px" data-act="open-admin">⚙ 관리자 설정</button></div>';
+      '<button class="btn ghost" style="width:100%;margin-top:6px;font-size:12px" data-act="open-admin">⚙ 관리자 설정' +
+      ((S.settings.pendingCount > 0) ? '<span class="cnt-badge">승인 ' + S.settings.pendingCount + '</span>' : '') + '</button></div>';
   }
 
   function renderRight() {
@@ -2638,6 +2709,14 @@ a:hover{text-decoration:underline}
     if (act === 'open-admin') { openAdmin(); return; }
     if (act === 'load-admin') { loadAdmin(); return; }
     if (act === 'save-admin') { saveAdmin(); return; }
+    if (act === 'auth-tab') { setAuthMode(v); return; }
+    if (act === 'auth-back') { showJoin(); return; }
+    if (act === 'user-approve') { adminUserAction(id, 'approve'); return; }
+    if (act === 'user-reject') { askUserAction(id, 'reject'); return; }
+    if (act === 'user-disable') { askUserAction(id, 'disable'); return; }
+    if (act === 'user-enable') { adminUserAction(id, 'enable'); return; }
+    if (act === 'user-resetpin') { openResetPin(id); return; }
+    if (act === 'user-resetpin-do') { doResetPin(id); return; }
     if (act === 'test-ai') { testAi(); return; }
     if (act === 'install-triggers') { installTriggers(); return; }
     if (act === 'round-now') { installTriggers(true); return; }
@@ -2646,7 +2725,6 @@ a:hover{text-decoration:underline}
     if (act === 'mention') { insertMention(v); return; }
     if (act === 'copy-md') { copyMarkdown(); return; }
     if (act === 'create-notion') { createNotionPage(); return; }
-    if (act === 'swap-user') { swapUser(); return; }
     if (act === 'md-toggle') { var pv = $('#mdPreview'); if (pv) pv.classList.toggle('hidden'); return; }
     if (act === 'search-clear') { S.query = ''; var si = $('#searchInput'); if (si) si.value = ''; renderFeed(); return; }
   }
@@ -2982,11 +3060,12 @@ a:hover{text-decoration:underline}
   }
 
   /* ------------------------------------------------------------ 확인 모달 + 삭제 */
-  function askConfirm(title, text, onYes) {
+  function askConfirm(title, text, onYes, yesLabel, danger) {
     S._confirm = onYes;
+    var label = yesLabel || '삭제';
     modal('<div class="modal slim"><div class="modal-head"><div><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p></div>' +
       '<button class="close" data-act="close-modal">✕</button></div>' +
-      '<div class="modal-foot"><button class="btn danger" data-act="confirm-yes">삭제</button>' +
+      '<div class="modal-foot"><button class="btn ' + (danger === false ? 'dark' : 'danger') + '" data-act="confirm-yes">' + esc(label) + '</button>' +
       '<button class="btn ghost" data-act="close-modal">취소</button></div></div>');
   }
 
@@ -3146,27 +3225,12 @@ a:hover{text-decoration:underline}
 
   /* ------------------------------------------------------------ profile */
   function openProfile() {
-    var roles = ['교수', '연구원', '대학원생', '학부생', 'Staff'];
-    var opts = roles.map(function (r) { return '<option' + (r === S.user.role ? ' selected' : '') + '>' + r + '</option>'; }).join('');
-    modal('<div class="modal slim"><div class="modal-head"><div><h3>내 프로필</h3><p>닉네임과 역할은 라운지에 표시됩니다.</p></div>' +
+    modal('<div class="modal slim"><div class="modal-head"><div><h3>내 프로필</h3><p>이름과 역할은 교수님이 승인·관리합니다.</p></div>' +
       '<button class="close" data-act="close-modal">✕</button></div>' +
-      '<div class="modal-body"><div class="field"><label>닉네임</label><input id="pNick" maxlength="20" value="' + esc(S.user.nickname) + '"></div>' +
-      '<div class="field"><label>역할</label><select id="pRole">' + opts + '</select></div>' +
-      '<p class="hint">세션은 이 브라우저에 저장됩니다. 다른 기기에서 쓰려면 닉네임으로 다시 입장하면 됩니다.</p></div>' +
-      '<div class="modal-foot"><button class="btn dark" data-act="swap-user">저장</button>' +
-      '<button class="btn ghost" data-act="logout" style="margin-left:auto">로그아웃</button></div></div>');
-  }
-
-  function swapUser() {
-    var nick = ($('#pNick') || {}).value || '';
-    var role = ($('#pRole') || {}).value || S.user.role;
-    api('apiSwapUser', S.session, nick.trim(), role).then(function (res) {
-      if (res && res.ok) {
-        S.user = res.user;
-        closeModal(); renderApp();
-        toast('프로필을 저장했습니다.');
-      } else toast((res && res.error) || '저장하지 못했습니다.', true);
-    });
+      '<div class="modal-body"><div class="profile-card">' + avatar(S.user.nickname) +
+      '<div class="meta"><b>' + esc(S.user.nickname) + '</b><span>' + esc(S.user.role) + ' · 4자리 PIN으로 로그인</span></div></div>' +
+      '<p class="hint">이 브라우저에 로그인이 저장됩니다. 다른 기기에서 쓰려면 이름과 4자리 PIN으로 로그인하세요. 이름·역할 변경이나 PIN 재설정이 필요하면 교수님께 요청해 주세요.</p></div>' +
+      '<div class="modal-foot"><button class="btn ghost" data-act="logout" style="margin-left:auto">로그아웃</button></div></div>');
   }
 
   function logout() {
@@ -3282,7 +3346,7 @@ a:hover{text-decoration:underline}
 
   /* ------------------------------------------------------------ admin */
   function openAdmin() {
-    modal('<div class="modal"><div class="modal-head"><div><h3>⚙ 관리자 설정</h3><p>초대코드·AI·노션 연동을 관리합니다. 관리자 코드가 필요합니다.</p></div>' +
+    modal('<div class="modal"><div class="modal-head"><div><h3>⚙ 관리자 설정</h3><p>회원 승인·관리와 라운지 운영 설정입니다. 관리자 코드가 필요합니다.</p></div>' +
       '<button class="close" data-act="close-modal">✕</button></div>' +
       '<div class="modal-body"><div class="field"><label>관리자 코드</label><input id="adminCode" type="password" placeholder="관리자 코드"></div>' +
       '<p class="hint">랩 관리자에게 받은 관리자 코드를 입력해 주세요.</p></div>' +
@@ -3299,18 +3363,125 @@ a:hover{text-decoration:underline}
       S.adminCode = code;
       renderAdmin();
       renderFeed();
+      loadAdminUsers(code);
     });
+  }
+
+  function syncPendingCount(list) {
+    if (list && list.counts) {
+      S.settings.pendingCount = list.counts.pending || 0;
+    }
+    renderLeft();
+  }
+
+  function loadAdminUsers(code) {
+    api('apiAdminUsers', S.session, code || S.adminCode).then(function (res) {
+      if (res && res.ok) {
+        S.adminUsers = res;
+        syncPendingCount(res);
+        renderAdmin();
+      } else {
+        S.adminUsers = { pending: [], members: [], counts: {}, error: (res && res.error) || '회원 목록을 불러오지 못했습니다.' };
+        renderAdmin();
+      }
+    }).catch(function () {
+      S.adminUsers = { pending: [], members: [], counts: {}, error: '회원 목록을 불러오지 못했습니다.' };
+      renderAdmin();
+    });
+  }
+
+  function findAdminUser(id) {
+    var u = S.adminUsers || {};
+    var all = (u.pending || []).concat(u.members || []);
+    for (var i = 0; i < all.length; i++) if (String(all[i].id) === String(id)) return all[i];
+    return null;
+  }
+
+  function dayOnly(iso) {
+    var d = new Date(iso);
+    if (!d.getTime()) return '';
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  }
+
+  function adminUserAction(id, action, pin) {
+    api('apiAdminUserAction', S.session, S.adminCode, { userId: id, action: action, pin: pin || '' }).then(function (res) {
+      if (!res || !res.ok) { toast((res && res.error) || '바꾸지 못했습니다.', true); return; }
+      S.adminUsers = res;
+      syncPendingCount(res);
+      renderAdmin();
+      toast(res.done || '처리했습니다.');
+    }).catch(function () { toast('연결을 확인해 주세요.', true); });
+  }
+
+  function askUserAction(id, action) {
+    var m = findAdminUser(id);
+    if (!m) return;
+    if (action === 'reject') {
+      askConfirm('가입을 거절할까요?', m.nickname + ' 님의 신청을 거절합니다. 나중에 다시 승인할 수 있습니다.',
+        function () { adminUserAction(id, 'reject'); }, '거절', true);
+    } else if (action === 'disable') {
+      askConfirm('비활성화할까요?', m.nickname + ' 님은 더 이상 로그인할 수 없습니다. 남긴 글·댓글은 그대로 있습니다.',
+        function () { adminUserAction(id, 'disable'); }, '비활성화', true);
+    }
+  }
+
+  function openResetPin(id) {
+    var m = findAdminUser(id);
+    if (!m) return;
+    modal('<div class="modal slim"><div class="modal-head"><div><h3>PIN 초기화</h3><p>' + esc(m.nickname) + ' 님의 4자리 PIN을 다시 정합니다.</p></div>' +
+      '<button class="close" data-act="close-modal">✕</button></div>' +
+      '<div class="modal-body"><div class="field"><label>새 PIN (선택)</label><input id="rpPin" class="pin-input" inputmode="numeric" maxlength="4" placeholder="새 PIN 4자리"></div>' +
+      '<p class="hint">새 PIN을 정하면 그 PIN으로 바로 로그인할 수 있습니다. 비워 두면 PIN이 지워져 다음 로그인 때 본인이 새로 정합니다.</p></div>' +
+      '<div class="modal-foot"><button class="btn dark" data-act="user-resetpin-do" data-id="' + esc(id) + '">적용</button>' +
+      '<button class="btn ghost" data-act="close-modal">취소</button></div></div>');
+  }
+
+  function doResetPin(id) {
+    var pin = String(($('#rpPin') || {}).value || '').trim();
+    if (pin && !/^\d{4}$/.test(pin)) { toast('새 PIN은 4자리 숫자여야 합니다.', true); return; }
+    adminUserAction(id, 'resetPin', pin);
+  }
+
+  function membersAdminHTML() {
+    var u = S.adminUsers;
+    var head = '<div class="sec-t">회원 관리' +
+      ((u && u.counts && u.counts.pending) ? ' <span class="cnt-badge">승인 대기 ' + u.counts.pending + '</span>' : '') + '</div>';
+    if (!u) return head + '<p class="hint" style="margin:0 0 8px">회원 목록을 불러오는 중…</p>';
+    if (u.error) return head + '<p class="err" style="margin:0 0 8px">' + esc(u.error) + '</p>';
+    var c = u.counts || {};
+    var pend = (u.pending || []).map(function (m) {
+      return '<div class="mem-row"><div class="mem-who">' + avatar(m.nickname, 'sm') +
+        '<div class="mem-t"><b>' + esc(m.nickname) + '</b><span>' + esc(m.role) + ' · ' + esc(dayOnly(m.requestedAt || m.joinedAt)) + ' 신청</span></div></div>' +
+        '<div class="mem-act"><button class="btn dark sm" data-act="user-approve" data-id="' + esc(m.id) + '">승인</button>' +
+        '<button class="btn ghost sm" data-act="user-reject" data-id="' + esc(m.id) + '">거절</button></div></div>';
+    }).join('') || '<p class="hint" style="margin:0 0 8px">승인 대기 중인 신청이 없습니다.</p>';
+    var mem = (u.members || []).map(function (m) {
+      var label = m.status === 'approved' ? (m.pinSet ? '승인됨' : '승인됨 · PIN 미설정') : (m.status === 'disabled' ? '비활성' : '거절됨');
+      var cls = m.status === 'approved' ? 'on' : 'off';
+      var toggle = m.status === 'approved'
+        ? '<button class="btn ghost sm" data-act="user-disable" data-id="' + esc(m.id) + '">비활성화</button>'
+        : '<button class="btn ghost sm" data-act="user-enable" data-id="' + esc(m.id) + '">' + (m.status === 'disabled' ? '재활성화' : '승인') + '</button>';
+      return '<div class="mem-row"><div class="mem-who">' + avatar(m.nickname, 'sm') +
+        '<div class="mem-t"><b>' + esc(m.nickname) + '</b><span>' + esc(m.role) + ' <span class="badge-status ' + cls + '">' + label + '</span></span></div></div>' +
+        '<div class="mem-act">' + toggle +
+        '<button class="btn ghost sm" data-act="user-resetpin" data-id="' + esc(m.id) + '">PIN 초기화</button></div></div>';
+    }).join('') || '<p class="hint" style="margin:0">등록된 회원이 없습니다.</p>';
+    return head +
+      '<div class="mem-group">승인 대기 <b>' + (c.pending || 0) + '</b></div>' + pend +
+      '<div class="mem-group" style="margin-top:12px">등록 멤버 <b>' + ((c.approved || 0) + (c.disabled || 0) + (c.rejected || 0)) + '</b>' +
+      '<span class="hint" style="margin:0 0 0 8px">승인 ' + (c.approved || 0) + ' · 비활성 ' + (c.disabled || 0) + ' · 거절 ' + (c.rejected || 0) + '</span></div>' + mem;
   }
 
   function renderAdmin() {
     var a = S.admin;
     var s = a.settings, ai = a.ai, n = a.notion;
     var body = '' +
-      '<div class="modal wide"><div class="modal-head"><div><h3>⚙ 관리자 설정</h3><p>랩 운영 설정 · AI · 노션 · 봇 컨텍스트</p></div>' +
+      '<div class="modal wide"><div class="modal-head"><div><h3>⚙ 관리자 설정</h3><p>회원 승인 · 라운지 설정 · AI · 노션 · 봇 컨텍스트</p></div>' +
       '<button class="close" data-act="close-modal">✕</button></div><div class="modal-body">' +
+      membersAdminHTML() +
       '<div class="sec-t">라운지</div>' +
-      '<div class="row2"><div class="field"><label>초대코드</label><input id="aInvite" value="' + esc(s.inviteCode) + '"></div>' +
-      '<div class="field"><label>관리자 코드</label><input id="aAdmin" value="' + esc(s.adminCode) + '"></div></div>' +
+      '<div class="field"><label>관리자 코드</label><input id="aAdmin" value="' + esc(s.adminCode) + '"></div>' +
+      '<p class="hint" style="margin:-4px 0 10px">가입은 이름 + 4자리 PIN 신청 → 교수님 승인제입니다. 초대코드는 더 이상 쓰지 않습니다.</p>' +
       '<div class="field"><label>글쓰기 안내 문구</label><input id="aNotice" value="' + esc(s.notice) + '"></div>' +
       '<div class="field"><label>봇 자동 반응</label><select id="aBotAuto"><option value="on"' + (s.botAuto !== 'off' ? ' selected' : '') + '>켜기</option><option value="off"' + (s.botAuto === 'off' ? ' selected' : '') + '>끄기</option></select></div>' +
       '<div class="sec-t">AI (Gemma 4 · Gemini)</div>' +
@@ -3391,7 +3562,6 @@ a:hover{text-decoration:underline}
 
   function saveAdmin() {
     var patch = {
-      inviteCode: ($('#aInvite') || {}).value || '',
       adminCode: ($('#aAdmin') || {}).value || '',
       notice: ($('#aNotice') || {}).value || '',
       botAuto: ($('#aBotAuto') || {}).value || 'on'
@@ -3403,7 +3573,7 @@ a:hover{text-decoration:underline}
     api('apiAdminSave', S.session, S._adminCode, patch).then(function (res) {
       if (res && res.ok) {
         S.settings = res.settings;
-        toast('설정을 저장했습니다. 초대코드 변경은 다음 입장부터 적용됩니다.');
+        toast('설정을 저장했습니다.');
         api('apiAdminGet', S.session, S._adminCode).then(function (r2) { if (r2 && r2.ok) { S.admin = r2; renderAdmin(); } });
       } else toast((res && res.error) || '저장하지 못했습니다.', true);
     });
