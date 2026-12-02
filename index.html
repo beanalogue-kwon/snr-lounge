@@ -2768,7 +2768,7 @@ a:hover{text-decoration:underline}
 
   /* ------------------------------------------------------------ 업데이트·공지 탭 */
   function noticeCardHTML(n) {
-    var admin = !!S.isAdmin;
+    var admin = canManageNotices();
     return '<article class="notice-card" data-notice="' + esc(n.id) + '">' +
       '<div class="nc-head"><b>' + esc(n.title || '공지') + '</b>' +
       '<span class="nc-time" title="' + esc(fullTime(n.createdAt)) + '">' + timeAgo(n.updatedAt || n.createdAt) + (n.updatedAt && n.updatedAt !== n.createdAt ? ' · 수정됨' : '') + '</span>' +
@@ -2783,7 +2783,7 @@ a:hover{text-decoration:underline}
   function updatesHTML() {
     var notices = (S.notices || []);
     var rel = releaseList();
-    var admin = !!S.isAdmin;
+    var admin = canManageNotices();
     var head = '' +
       '<div class="up-hero">' +
       '<div class="up-hero-l"><div class="up-ver">S&amp;R Lounge <b>v' + esc(appVersion()) + '</b></div>' +
@@ -3102,6 +3102,14 @@ a:hover{text-decoration:underline}
     }
     if (act === 'member') { openMemberCard(v); return; }
     if (act === 'notice-new') { openNoticeEditor(''); return; }
+    if (act === 'notice-auth') {
+      var nc = String(($('#noticeAdminCode') || {}).value || '').trim();
+      if (!nc) { toast('관리자 코드를 입력해 주세요.', true); return; }
+      S.adminCode = nc; S.isAdmin = true;
+      var pend = S._noticePending || '';
+      openNoticeEditor(pend);
+      return;
+    }
     if (act === 'notice-edit') { openNoticeEditor(id); return; }
     if (act === 'notice-del') { askConfirm('공지를 삭제할까요?', '업데이트·공지 탭에서 이 공지가 사라집니다.', function () { deleteNotice(id); }, '삭제', true); return; }
     if (act === 'notice-save') { saveNotice(); return; }
@@ -3756,8 +3764,25 @@ a:hover{text-decoration:underline}
       '<button class="btn ghost" data-act="close-modal" style="margin-left:auto">닫기</button></div></div>');
   }
 
+  /* 공지 관리 권한 — 관리자를 연 경우 또는 교수 역할(관리자 코드를 한 번 받는다) */
+  function canManageNotices() {
+    return !!(S.isAdmin || (S.user && S.user.role === '교수'));
+  }
+
   /* ------------------------------------------------------------ 공지 편집 */
   function openNoticeEditor(id) {
+    if (!S.adminCode && !S.isAdmin) {
+      S._noticePending = String(id || '');
+      modal('<div class="modal slim"><div class="modal-head"><div><h3>공지 관리</h3><p>공지를 등록·수정하려면 관리자 코드가 필요합니다.</p></div>' +
+        '<button class="close" data-act="close-modal">✕</button></div>' +
+        '<div class="modal-body"><div class="field"><label>관리자 코드</label><input id="noticeAdminCode" type="password" placeholder="관리자 코드"></div>' +
+        '<p class="hint">한 번 입력하면 이번 접속 동안 기억합니다.</p></div>' +
+        '<div class="modal-foot"><button class="btn dark" data-act="notice-auth">계속</button>' +
+        '<button class="btn ghost" data-act="close-modal">취소</button></div></div>');
+      var inp = $('#noticeAdminCode');
+      if (inp) inp.focus();
+      return;
+    }
     var n = null;
     (S.notices || []).forEach(function (x) { if (String(x.id) === String(id)) n = x; });
     S.noticeEdit = n ? { id: n.id } : { id: '' };
