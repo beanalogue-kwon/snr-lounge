@@ -1010,6 +1010,77 @@ a:hover{text-decoration:underline}
   .mobile-bar button .emoji{font-size:16px}
 }
 
+/* ------------------------------------------------------------ 주간 Top 5 */
+.dg-wrap{display:flex;flex-direction:column;gap:12px}
+.dg-hero{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;border-radius:var(--r);
+  background:linear-gradient(135deg,var(--accent-soft),var(--surface) 70%);
+  border:1px solid var(--line);box-shadow:var(--shadow)
+}
+.dg-hero-l{min-width:0;flex:1}
+.dg-title{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.dg-sub{font-size:12.5px;color:var(--text-2);margin-top:3px;line-height:1.6}
+.dg-sub b{color:var(--accent)}
+.dg-run{white-space:nowrap}
+.dg-run.busy{opacity:.7;cursor:default}
+.dg-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+.dg-chips::-webkit-scrollbar{display:none}
+.dg-chip{
+  display:flex;flex-direction:column;gap:1px;padding:7px 12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface);color:var(--text-2);flex:0 0 auto;text-align:left;transition:border-color .15s,color .15s,background .15s
+}
+.dg-chip b{font-size:12.5px;font-weight:650;color:var(--text)}
+.dg-chip span{font-size:10.5px;color:var(--text-3)}
+.dg-chip:hover{border-color:var(--line-2)}
+.dg-chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.dg-chip.on b{color:var(--accent)}
+[data-theme="dark"] .dg-chip.on{color:var(--accent-2)}
+.dg-week{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:2px 4px}
+.dg-week b{font-size:14.5px;letter-spacing:-.2px}
+.dg-week span{font-size:11.5px;color:var(--text-3)}
+.dg-when::before{content:"·";margin-right:6px;opacity:.6}
+.dg-model{
+  margin-left:auto;font-size:10.5px;color:var(--text-3);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:999px;padding:2px 8px
+}
+.dg-card{
+  display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r);padding:15px 16px;box-shadow:var(--shadow)
+}
+.dg-rank{
+  flex:0 0 30px;width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:750;color:var(--accent);background:var(--accent-soft)
+}
+.dg-card:first-of-type .dg-rank{background:var(--accent);color:#fff}
+.dg-main{min-width:0;flex:1}
+.dg-h{margin:2px 0 6px;font-size:15.5px;letter-spacing:-.2px;line-height:1.4}
+.dg-sum{margin:0 0 8px;font-size:13.5px;color:var(--text-2);line-height:1.68;white-space:pre-wrap}
+.dg-why{
+  margin:0 0 10px;font-size:12.5px;color:var(--text-2);line-height:1.65;
+  padding:8px 11px;border-radius:10px;background:var(--surface-2);border-left:3px solid var(--accent-2)
+}
+.dg-why b{color:var(--accent);font-weight:650;margin-right:4px}
+.dg-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dg-tag{font-size:11.5px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 8px}
+.dg-meta{font-size:11.5px;color:var(--text-3)}
+.dg-go{
+  margin-left:auto;font-size:12px;color:var(--accent);padding:4px 9px;border-radius:9px;font-weight:600
+}
+.dg-go:hover{background:var(--accent-soft)}
+.dg-empty{text-align:center;padding:34px 20px}
+.dg-spin{font-size:26px;margin-bottom:6px}
+.dg-empty-t{margin:0 0 4px;font-size:14px;font-weight:650}
+.dg-note{margin:2px 4px 0;font-size:11.5px;color:var(--text-3);line-height:1.6}
+.dg-note b{color:var(--text-2)}
+@media (max-width:860px){
+  .dg-hero{padding:14px 14px}
+  .dg-card{padding:13px 13px;gap:10px}
+  .dg-rank{flex-basis:26px;width:26px;height:26px;font-size:13px;border-radius:9px}
+  .dg-h{font-size:14.5px}
+  .dg-sum{font-size:13px}
+  .dg-model{margin-left:0}
+}
+
   </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-180.png">
@@ -1018,7 +1089,7 @@ a:hover{text-decoration:underline}
 <body>
   <div id="root"></div>
   <script>
-    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.2.0"};
+    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.3.0"};
   </script>
   <script>
 /* S&R Lounge — client */
@@ -1038,6 +1109,7 @@ a:hover{text-decoration:underline}
     editing: {}, reactBar: {}, menu: '', isAdmin: false, adminCode: '',
     stage: { open: true, think: {}, say: {}, replyAt: {}, lastIdle: 0, lastWalk: 0, pos: {}, face: {}, mood: {}, step: {}, zoneAt: {}, zone: {}, pet: {}, greetAt: 0, pauseUntil: 0, meet: null, meetAt: 0, _wt: {}, _meT: 0, _moodT: {} }, board: '',
     view: 'text', updatesSeen: '', noticeEdit: null, memberCard: null,
+    digest: { weeks: [], current: null, models: null, loaded: false, loading: false, weekKey: '', running: false },
     authMode: 'login', admin: null, adminUsers: null, modal: null, busy: {}
   };
 
@@ -1083,7 +1155,7 @@ a:hover{text-decoration:underline}
    */
   var API_URL = (BOOT && BOOT.apiUrl) || '';
   var API_TIMEOUT = 150000;
-  var GET_SAFE = { settings: 1, feed: 1, resume: 1, notionPreview: 1, ping: 1 };
+  var GET_SAFE = { settings: 1, feed: 1, resume: 1, notionPreview: 1, ping: 1, weeklyDigests: 1 };
 
   // 구 코드가 google.script.run 함수명 + 위치 인자로 호출하던 자리를 그대로 살린다.
   var API_ARGS = {
@@ -1121,7 +1193,9 @@ a:hover{text-decoration:underline}
     apiAdminSave: function (a) { return { code: a[1], patch: a[2] || {} }; },
     apiAdminTestAi: function (a) { return { code: a[1] }; },
     apiAdminTriggers: function (a) { return { code: a[1], runNow: !!a[2] }; },
-    apiAdminSchedule: function (a) { return { code: a[1], force: !!a[2] }; }
+    apiAdminSchedule: function (a) { return { code: a[1], force: !!a[2] }; },
+    apiWeeklyDigests: function () { return {}; },
+    apiWeeklyRun: function () { return {}; }
   };
 
   function actionOf(fn) {
@@ -1491,9 +1565,9 @@ a:hover{text-decoration:underline}
     syncMainView();
   }
 
-  /* 업데이트·공지 탭에서는 글쓰기·픽셀 라운지·피드 도구를 잠시 감춘다. */
+  /* 업데이트·공지 탭·주간 Top 5 탭에서는 글쓰기·픽셀 라운지·피드 도구를 잠시 감춘다. */
   function syncMainView() {
-    var up = S.filter === 'updates';
+    var up = S.filter === 'updates' || S.filter === 'digest';
     ['composer', 'stage'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.classList.toggle('hidden', up);
@@ -2467,8 +2541,14 @@ a:hover{text-decoration:underline}
       return '<button class="tag-chip' + (S.tagFilter === t.tag ? ' on' : '') + '" data-act="tag" data-v="' + esc(t.tag) + '">#' + esc(t.tag) + '<b>' + t.count + '</b></button>';
     }).join('') || '<span class="hint">아직 태그가 없습니다.</span>';
     var newBadge = updatesHasNew() ? '<span class="new-badge">NEW</span>' : '';
+    var dgWeek = (S.digest.weeks || [])[0];
     box.innerHTML = '' +
       '<div class="panel"><h4>채널</h4>' + nav + '</div>' +
+      '<div class="panel"><h4>주간 정리</h4>' +
+      '<button class="nav-item' + (S.filter === 'digest' ? ' on' : '') + '" data-act="ch" data-v="digest">' +
+      '<span class="emoji">💡</span>주간 Top 5' +
+      (dgWeek ? '<span class="cnt">' + esc(dgWeek.weekLabel || '') + '</span>' : '') + '</button>' +
+      '<p class="hint" style="margin:6px 0 0">매주 일요일 22:00에 최근 7일 글·댓글에서 연구 아이디어 5개를 정리합니다.</p></div>' +
       '<div class="panel"><h4>소식</h4>' +
       '<button class="nav-item' + (S.filter === 'updates' ? ' on' : '') + '" data-act="ch" data-v="updates">' +
       '<span class="emoji">📢</span>업데이트·공지' + newBadge +
@@ -2520,7 +2600,7 @@ a:hover{text-decoration:underline}
   function renderMobile() {
     var bar = $('#mobileBar');
     if (!bar) return;
-    var items = [['all', '🏠', '홈'], ['research', '💡', '연구'], ['paper', '📄', '문건'], ['lounge', '☕', '라운지'], ['updates', '📢', '소식']];
+    var items = [['all', '🏠', '홈'], ['research', '💡', '연구'], ['paper', '📄', '문건'], ['lounge', '☕', '라운지'], ['digest', '💡', 'Top 5'], ['updates', '📢', '소식']];
     bar.innerHTML = items.map(function (i) {
       return '<button class="' + (S.filter === i[0] ? 'on' : '') + '" data-act="ch" data-v="' + i[0] + '">' +
         '<span class="emoji">' + i[1] + '</span>' + i[2] +
@@ -2549,7 +2629,7 @@ a:hover{text-decoration:underline}
 
   function filtered() {
     var list = S.posts.filter(function (p) {
-      if (S.filter !== 'all' && S.filter !== 'updates' && p.channel !== S.filter) return false;
+      if (S.filter !== 'all' && S.filter !== 'updates' && S.filter !== 'digest' && p.channel !== S.filter) return false;
       if (S.tagFilter && (p.tags || []).indexOf(S.tagFilter) < 0) return false;
       if (!postMatchesQuery(p, S.query)) return false;
       return true;
@@ -2745,6 +2825,13 @@ a:hover{text-decoration:underline}
       feed.innerHTML = updatesHTML();
       return;
     }
+    if (S.filter === 'digest') {
+      if (title) title.textContent = '💡 주간 Top 5';
+      if (sub) sub.textContent = '매주 일요일 22:00 자동 정리 · 필요하면 바로 실행';
+      feed.classList.remove('comic-mode');
+      feed.innerHTML = digestHTML();
+      return;
+    }
     var list = filtered();
     var label = S.filter === 'all' ? '전체 피드' : (S.settings.channels && S.settings.channels[S.filter] ? S.settings.channels[S.filter].label : S.filter);
     if (title) title.textContent = S.tagFilter ? '#' + S.tagFilter : label;
@@ -2834,6 +2921,134 @@ a:hover{text-decoration:underline}
     markUpdatesSeen();
     renderLeft(); renderMobile(); renderFeed();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ------------------------------------------------------------ 주간 Top 5
+   * 매주 일요일 22:00(서버 트리거)에 최근 7일 글·댓글·반응을 상위 Gemini 모델로 분석해
+   * 연구 아이디어 5개를 골라 둔다. 화면은 주차별 아카이브 + 이번 주 바로 정리 버튼.
+   */
+  function openDigest() {
+    S.filter = 'digest';
+    S.tagFilter = '';
+    renderLeft(); renderMobile(); renderFeed();
+    loadDigest(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function loadDigest(force) {
+    if (S.digest.loading) return;
+    if (S.digest.loaded && !force) return;
+    S.digest.loading = true;
+    api('apiWeeklyDigests').then(function (res) {
+      S.digest.loading = false;
+      if (!res || !res.ok) { toast((res && res.error) || '주간 정리를 불러오지 못했습니다.', true); return; }
+      S.digest.weeks = res.weeks || [];
+      S.digest.current = res.current || null;
+      S.digest.models = res.models || null;
+      S.digest.loaded = true;
+      if (!S.digest.weekKey && S.digest.weeks.length) S.digest.weekKey = S.digest.weeks[0].weekKey;
+      if (S.filter === 'digest') { renderFeed(); renderLeft(); }
+    }).catch(function () {
+      S.digest.loading = false;
+      toast('주간 정리를 불러오지 못했습니다.', true);
+    });
+  }
+
+  function digestCurrentWeek() {
+    var weeks = S.digest.weeks || [];
+    if (!weeks.length) return null;
+    for (var i = 0; i < weeks.length; i++) if (weeks[i].weekKey === S.digest.weekKey) return weeks[i];
+    return weeks[0];
+  }
+
+  function digestCardHTML(it) {
+    var tags = (it.tags || []).map(function (t) { return '<span class="dg-tag">#' + esc(t) + '</span>'; }).join('');
+    var meta = [];
+    if (it.channel) meta.push('#' + it.channel);
+    if (it.authorName) meta.push(it.authorName);
+    if (it.commentCount) meta.push('💬 ' + it.commentCount);
+    if (it.reactionTotal) meta.push('🔥 ' + it.reactionTotal);
+    return '<article class="dg-card">' +
+      '<div class="dg-rank">' + esc(it.rank) + '</div>' +
+      '<div class="dg-main">' +
+      '<h3 class="dg-h">' + esc(it.title) + '</h3>' +
+      '<p class="dg-sum">' + esc(it.summary) + '</p>' +
+      (it.reason ? '<p class="dg-why"><b>선정 이유</b> ' + esc(it.reason) + '</p>' : '') +
+      '<div class="dg-foot">' + tags +
+      (meta.length ? '<span class="dg-meta">' + esc(meta.join(' · ')) + '</span>' : '') +
+      (it.postId ? '<button class="dg-go" data-act="digest-go" data-post="' + esc(it.postId) + '">원글 보기 →</button>' : '') +
+      '</div></div></article>';
+  }
+
+  function digestHTML() {
+    var weeks = S.digest.weeks || [];
+    var cur = S.digest.current;
+    var w = digestCurrentWeek();
+    var running = !!S.digest.running;
+    var loading = !!S.digest.loading;
+
+    var chips = weeks.map(function (x) {
+      var on = w && x.weekKey === w.weekKey;
+      return '<button class="dg-chip' + (on ? ' on' : '') + '" data-act="digest-week" data-v="' + esc(x.weekKey) + '">' +
+        '<b>' + esc(x.weekLabel || x.weekKey) + '</b><span>' + esc(x.rangeLabel || '') + '</span></button>';
+    }).join('');
+
+    var hero = '<div class="dg-hero">' +
+      '<div class="dg-hero-l"><div class="dg-title">💡 주간 Top 5</div>' +
+      '<div class="dg-sub">최근 7일 라운지의 글·댓글·반응에서 다음 주에 볼 만한 연구 아이디어 5개를 골라 정리합니다.' +
+      (cur ? ' 지금까지 <b>' + cur.postCount + '</b>개 글 · <b>' + cur.commentCount + '</b>개 댓글 · <b>' + cur.reactionCount + '</b>개 반응' : '') +
+      '</div></div>' +
+      '<button class="btn dark dg-run' + (running ? ' busy' : '') + '" data-act="digest-run"' + (running ? ' disabled' : '') + '>' +
+      (running ? '정리 중…' : '이번 주 바로 정리') + '</button></div>';
+
+    var body;
+    if (running) {
+      body = '<div class="panel dg-empty"><div class="dg-spin">⏳</div>' +
+        '<p class="dg-empty-t">이번 주 라운지를 읽고 있어요</p>' +
+        '<p class="hint" style="margin:0">최근 7일 글·댓글을 모아 상위 모델로 정리합니다. 10~30초쯤 걸립니다.</p></div>';
+    } else if (loading && !weeks.length) {
+      body = '<div class="panel dg-empty"><p class="hint" style="margin:0">불러오는 중…</p></div>';
+    } else if (!weeks.length) {
+      body = '<div class="panel dg-empty"><div class="dg-spin">💡</div>' +
+        '<p class="dg-empty-t">아직 주간 정리가 없습니다</p>' +
+        '<p class="hint" style="margin:0">[이번 주 바로 정리]를 누르면 지금까지 라운지 대화로 첫 정리를 만듭니다. 매주 일요일 22:00에는 자동으로 돌아갑니다.</p></div>';
+    } else {
+      var head = '<div class="dg-week">' +
+        '<b>' + esc(w.weekLabel || '') + '</b><span>' + esc(w.rangeLabel || '') + '</span>' +
+        (w.generatedAt ? '<span class="dg-when">' + esc(fullTime(w.generatedAt)) + ' 생성</span>' : '') +
+        (w.model ? '<span class="dg-model">' + esc(w.model) + '</span>' : '') + '</div>';
+      body = head + w.items.map(digestCardHTML).join('');
+    }
+
+    var foot = '<p class="dg-note">정리 결과는 시트 <b>WeeklyDigest</b>에 주차별로 쌓입니다. 원문은 카드의 [원글 보기]로 바로 찾을 수 있고, 정리된 문장은 봇·사람이 쓴 원문을 요약한 것입니다 — 실제 근거는 원문에서 확인하세요.</p>';
+
+    return '<div class="dg-wrap">' + hero +
+      (chips ? '<div class="dg-chips">' + chips + '</div>' : '') +
+      body + foot + '</div>';
+  }
+
+  function digestRun() {
+    if (S.digest.running) return;
+    S.digest.running = true;
+    renderFeed();
+    api('apiWeeklyRun').then(function (res) {
+      S.digest.running = false;
+      if (!res || !res.ok) {
+        toast((res && res.error) || '주간 정리를 마치지 못했습니다.', true);
+        renderFeed();
+        return;
+      }
+      if (res.empty) toast('최근 7일 동안 올라온 글이 없습니다.');
+      else toast('이번 주 Top ' + ((res.items || []).length) + ' 정리를 마쳤습니다.');
+      if (res.weekKey) S.digest.weekKey = res.weekKey;
+      S.digest.loaded = false;
+      loadDigest(true);
+      renderFeed();
+    }).catch(function () {
+      S.digest.running = false;
+      toast('정리에 실패했습니다. 잠시 뒤 다시 시도해 주세요.', true);
+      renderFeed();
+    });
   }
 
   /* ------------------------------------------------------------ 알림 */
@@ -3110,6 +3325,9 @@ a:hover{text-decoration:underline}
     if (act === 'notif-open') { openNotifications(); return; }
     if (act === 'notif-go') { gotoPost(t.getAttribute('data-post')); return; }
     if (act === 'open-updates') { openUpdates(); return; }
+    if (act === 'digest-run') { digestRun(); return; }
+    if (act === 'digest-week') { S.digest.weekKey = v; renderFeed(); return; }
+    if (act === 'digest-go') { gotoPost(t.getAttribute('data-post')); return; }
     if (act === 'dismiss-updates') { markUpdatesSeen(); renderLeft(); renderMobile(); renderFeed(); return; }
     if (act === 'pin-post') { togglePin(id); return; }
     if (act === 'pin-do') {
@@ -3148,6 +3366,7 @@ a:hover{text-decoration:underline}
     if (act === 'comp-ch') { S.composer.channel = v; refreshComposer(); return; }
     if (act === 'ch') {
       if (v === 'updates') { openUpdates(); return; }
+      if (v === 'digest') { openDigest(); return; }
       S.filter = v; S.tagFilter = ''; renderLeft(); renderMobile(); renderFeed(); if (window.innerWidth < 860) window.scrollTo({ top: 0, behavior: 'smooth' }); return;
     }
     if (act === 'tag') { S.tagFilter = S.tagFilter === v ? '' : v; renderLeft(); renderFeed(); return; }
