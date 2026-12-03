@@ -1081,6 +1081,140 @@ a:hover{text-decoration:underline}
   .dg-model{margin-left:0}
 }
 
+/* ============================================================ v1.4.0
+   주제 칩 · 간단 투표 · 링크 미리보기 · 아이디어 뱅크 */
+.topic-row{
+  display:flex;gap:7px;align-items:center;margin:0 0 12px;padding:0 2px;
+  overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.topic-row::-webkit-scrollbar{display:none}
+.topic-chip{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
+  font-size:12.5px;font-weight:600;color:var(--text-2);
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;
+  padding:6px 12px;transition:background .15s,border-color .15s,color .15s;
+}
+.topic-chip span{font-size:12px;line-height:1}
+.topic-chip:hover{border-color:var(--line-2);color:var(--text)}
+.topic-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.topic-clear{
+  flex:0 0 auto;font-size:12px;color:var(--text-3);padding:6px 9px;border-radius:999px;
+}
+.topic-clear:hover{background:var(--surface-3);color:var(--text)}
+
+/* 간단 투표 */
+.poll{
+  margin:10px 0 2px;border:1px solid var(--line);border-radius:var(--r-sm);
+  background:var(--surface-2);padding:12px 13px 10px;
+}
+.poll-q{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:650;margin-bottom:9px;line-height:1.4}
+.poll-q span{font-size:14px}
+.poll-opts{display:flex;flex-direction:column;gap:6px}
+.poll-opt{
+  position:relative;display:flex;align-items:center;gap:8px;width:100%;
+  padding:9px 11px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface);text-align:left;overflow:hidden;
+  transition:border-color .15s,background .15s;
+}
+.poll-opt:hover{border-color:var(--accent-2)}
+.poll-opt .po-bar{
+  position:absolute;left:0;top:0;bottom:0;background:var(--accent-soft);
+  z-index:0;transition:width .35s ease;
+}
+.poll-opt .po-t{position:relative;z-index:1;font-size:13px;font-weight:600;color:var(--text)}
+.poll-opt .po-n{position:relative;z-index:1;margin-left:auto;font-size:11.5px;color:var(--text-3);white-space:nowrap}
+.poll-opt .po-n b{color:var(--text-2);font-weight:650}
+.poll-opt.on{border-color:var(--accent);background:var(--accent-soft)}
+.poll-opt.on .po-bar{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.poll-opt.on .po-t{color:var(--accent)}
+.poll-opt .po-check{position:relative;z-index:1;color:var(--accent);font-weight:800;font-size:12px}
+.poll-foot{margin-top:8px;font-size:11.5px;color:var(--text-3)}
+.poll-foot b{color:var(--text-2)}
+.poll-mine{color:var(--text-3)}
+
+/* 투표 작성 */
+.poll-editor{
+  margin:0 20px 12px;padding:12px 13px;border:1px dashed var(--line-2);border-radius:var(--r-sm);
+  background:var(--surface-2);
+}
+.pe-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.pe-head b{font-size:12.5px;color:var(--text-2)}
+.pe-x{font-size:12px;color:var(--text-3);padding:2px 6px;border-radius:6px}
+.pe-x:hover{background:var(--surface-3);color:var(--text)}
+.poll-editor input{
+  width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;
+  background:var(--surface);font-size:13px;margin-bottom:6px;
+}
+.poll-editor input:focus{outline:none;border-color:var(--accent-2)}
+.poll-rows{display:flex;flex-direction:column;gap:6px}
+.poll-row{display:flex;align-items:center;gap:6px}
+.poll-row .pr-n{
+  flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:var(--surface-3);
+  color:var(--text-3);font-size:10.5px;display:grid;place-items:center;font-weight:700;
+}
+.poll-row .poll-opt-in{margin-bottom:0;flex:1}
+.pr-x{flex:0 0 auto;font-size:11px;color:var(--text-3);padding:4px 6px;border-radius:6px}
+.pr-x:hover{background:var(--surface-3);color:var(--rose)}
+.pe-add{margin-top:8px;font-size:12px;color:var(--accent);font-weight:600;padding:4px 8px;border-radius:8px}
+.pe-add:hover{background:var(--accent-soft)}
+
+/* 링크 미리보기 카드 */
+.lp-wrap{display:flex;flex-direction:column;gap:7px;margin:10px 0 2px}
+.lp-card{
+  display:flex;gap:11px;align-items:flex-start;padding:10px 12px;
+  border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2);
+  text-decoration:none;color:inherit;
+}
+.lp-card:hover{border-color:var(--accent-2);text-decoration:none;background:var(--surface)}
+.lp-card.loading{opacity:.7}
+.lp-ico{
+  flex:0 0 auto;width:30px;height:30px;border-radius:9px;background:var(--accent-soft);
+  display:grid;place-items:center;font-size:15px;
+}
+.lp-body{min-width:0;display:flex;flex-direction:column;gap:2px}
+.lp-body b{font-size:13px;line-height:1.4;font-weight:650}
+.lp-meta{font-size:11.5px;color:var(--text-3)}
+.lp-sum{
+  font-size:12px;color:var(--text-2);line-height:1.6;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+
+/* 아이디어 뱅크 칩 */
+.idea-chip{
+  display:inline-flex;align-items:center;gap:6px;margin:8px 0 2px;
+  padding:5px 11px;border-radius:999px;background:var(--accent-soft);
+  color:var(--accent);font-size:12px;font-weight:600;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.idea-chip:hover{text-decoration:none;background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.idea-chip .ic-go{font-size:11px;opacity:.75}
+.ib-link{display:inline-block;margin-top:6px;font-size:12px;font-weight:600}
+
+/* 주간 Top 5 카드 액션 */
+.dg-acts{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.dg-act{
+  font-size:12px;font-weight:600;color:var(--accent);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:9px;padding:6px 11px;text-decoration:none;
+}
+.dg-act:hover{background:var(--accent-soft);border-color:var(--accent-2);text-decoration:none}
+.dg-act.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.dg-act.busy{opacity:.55;cursor:progress}
+
+/* 아이디어 저장 결과 모달 */
+.idea-done b{font-size:15px;display:block;margin-bottom:6px}
+.idea-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.idea-tags span{font-size:11.5px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 8px}
+.hint.warn{color:var(--gold)}
+
+@media (max-width:860px){
+  .topic-row{margin-bottom:10px}
+  .poll-editor{margin:0 12px 10px}
+  .poll{padding:11px 11px 9px}
+  .lp-card{padding:9px 10px;gap:9px}
+  .dg-acts{gap:6px}
+  .dg-act{padding:6px 10px}
+}
+
   </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-180.png">
@@ -1089,7 +1223,7 @@ a:hover{text-decoration:underline}
 <body>
   <div id="root"></div>
   <script>
-    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.3.0"};
+    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.4.0"};
   </script>
   <script>
 /* S&R Lounge — client */
@@ -1102,14 +1236,15 @@ a:hover{text-decoration:underline}
   var S = {
     user: null, session: null, settings: BOOT.settings || {},
     posts: [], tags: [], members: [], counts: {}, notices: [], notif: { items: [], unread: 0, seenAt: '' },
-    filter: 'all', tagFilter: '', query: '', sort: 'new',
+    filter: 'all', tagFilter: '', topicFilter: '', query: '', sort: 'new', links: {}, linksAsked: {}, ideaBusy: {},
     theme: 'light', ready: false, polling: null,
-    composer: { channel: 'research', botAuto: true, debate: true, atts: [] },
+    composer: { channel: 'research', botAuto: true, debate: true, atts: [], poll: null },
     openThreads: {}, drafts: {}, typing: {}, debate: {},
     editing: {}, reactBar: {}, menu: '', isAdmin: false, adminCode: '',
     stage: { open: true, think: {}, say: {}, replyAt: {}, lastIdle: 0, lastWalk: 0, pos: {}, face: {}, mood: {}, step: {}, zoneAt: {}, zone: {}, pet: {}, greetAt: 0, pauseUntil: 0, meet: null, meetAt: 0, _wt: {}, _meT: 0, _moodT: {} }, board: '',
     view: 'text', updatesSeen: '', noticeEdit: null, memberCard: null,
     digest: { weeks: [], current: null, models: null, loaded: false, loading: false, weekKey: '', running: false },
+    digestSaved: {},
     authMode: 'login', admin: null, adminUsers: null, modal: null, busy: {}
   };
 
@@ -1195,7 +1330,11 @@ a:hover{text-decoration:underline}
     apiAdminTriggers: function (a) { return { code: a[1], runNow: !!a[2] }; },
     apiAdminSchedule: function (a) { return { code: a[1], force: !!a[2] }; },
     apiWeeklyDigests: function () { return {}; },
-    apiWeeklyRun: function () { return {}; }
+    apiWeeklyRun: function () { return {}; },
+    apiIdeaSave: function (a) { return a[1] || {}; },
+    apiIdeaDeepen: function (a) { return a[1] || {}; },
+    apiPollVote: function (a) { return { postId: a[1], optionIndex: a[2] }; },
+    apiLinkPreview: function (a) { return { urls: a[1] || [] }; }
   };
 
   function actionOf(fn) {
@@ -1518,6 +1657,18 @@ a:hover{text-decoration:underline}
     S.counts = feed.counts || {};
     S.notices = feed.notices || [];
     if (feed.notifications) S.notif = feed.notifications;
+    applyNotifBadge();
+    loadLinkPreviews();
+  }
+
+  /* PWA 앱 아이콘 배지 — 지원하는 브라우저(안드로이드 크롬·설치형 앱)에서만 조용히 동작. */
+  function applyNotifBadge() {
+    try {
+      var n = (S.notif && S.notif.unread) || 0;
+      if (!navigator.setAppBadge) return;
+      if (n > 0) navigator.setAppBadge(n).catch(function () {});
+      else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {});
+    } catch (e) {}
   }
 
   /* ------------------------------------------------------------ shell */
@@ -1545,6 +1696,7 @@ a:hover{text-decoration:underline}
       '<div class="feed-search" id="feedSearchWrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>' +
       '<input id="feedSearchInput" placeholder="피드에서 찾기 — 키워드 · 작성자 · #태그" autocomplete="off">' +
       '<button class="fs-clear hidden" id="feedSearchClear" data-act="search-clear" title="검색 지우기">✕</button></div>' +
+      '<div class="topic-row" id="topicRow"></div>' +
       '<div class="feed" id="feed"></div></main>' +
       '<aside class="rail right" id="rightRail"></aside>' +
       '</div>' +
@@ -1576,6 +1728,8 @@ a:hover{text-decoration:underline}
     if (tools) tools.classList.toggle('hidden', up);
     var fsw = $('#feedSearchWrap');
     if (fsw) fsw.classList.toggle('hidden', up);
+    var tr = $('#topicRow');
+    if (tr) tr.classList.toggle('hidden', up);
   }
 
   /* ------------------------------------------------------------ 미니 라운지 스테이지 (픽셀아트)
@@ -2490,6 +2644,21 @@ a:hover{text-decoration:underline}
     var chips = [['research', '💡 연구·아이디어'], ['paper', '📄 문건·논문'], ['lounge', '☕ 잡담·라운지']].map(function (c) {
       return '<button class="ch-chip' + (ch === c[0] ? ' on' : '') + '" data-act="comp-ch" data-v="' + c[0] + '">' + c[1] + '</button>';
     }).join('');
+    var poll = S.composer.poll;
+    var pollBox = '';
+    if (poll) {
+      var rows = (poll.options || ['', '']).map(function (o, i) {
+        return '<div class="poll-row"><span class="pr-n">' + (i + 1) + '</span>' +
+          '<input class="poll-opt-in" data-poll-opt="' + i + '" maxlength="80" value="' + esc(o) + '" placeholder="항목 ' + (i + 1) + '" autocomplete="off">' +
+          ((poll.options || []).length > 2 ? '<button class="pr-x" data-act="poll-opt-remove" data-i="' + i + '" title="항목 삭제">✕</button>' : '') + '</div>';
+      }).join('');
+      pollBox = '<div class="poll-editor" id="pollEditor">' +
+        '<div class="pe-head"><b>🗳️ 간단 투표</b><button class="pe-x" data-act="poll-off" title="투표 없애기">✕</button></div>' +
+        '<input id="pollQuestion" maxlength="120" value="' + esc(poll.question || '') + '" placeholder="무엇을 투표할까요? (예: 랩미팅 시간)" autocomplete="off">' +
+        '<div class="poll-rows">' + rows + '</div>' +
+        ((poll.options || []).length < 5 ? '<button class="pe-add" data-act="poll-opt-add">+ 항목 추가</button>' : '') +
+        '<p class="hint" style="margin:6px 0 0">2~5개 항목 · 랩원과 봇이 원클릭으로 투표합니다.</p></div>';
+    }
     var atts = S.composer.atts.map(function (a, i) {
       var thumb = a.mimeType && a.mimeType.indexOf('image/') === 0
         ? '<img src="' + a.dataUrl + '" alt="">' : '<span style="font-size:16px">' + fileIcon(a.name) + '</span>';
@@ -2502,9 +2671,11 @@ a:hover{text-decoration:underline}
       '<textarea id="postBody" rows="2" maxlength="8000" placeholder="연구실에 나누고 싶은 이야기를 적어 보세요. @프로피 처럼 봇을 부를 수 있어요."></textarea></div>' +
       '<div class="composer-channels">' + chips + '</div>' +
       '<p class="notice">⚠️ ' + esc(S.settings.notice || '') + '</p>' +
+      pollBox +
       '<div class="att-list" id="attList">' + atts + '</div>' +
       '<div class="composer-foot">' +
       '<button class="tool" data-act="attach" title="PDF·이미지 첨부">📎 파일</button>' +
+      '<button class="tool' + (poll ? ' on' : '') + '" data-act="poll-toggle" title="간단 투표를 붙입니다">🗳️ 투표</button>' +
       '<button class="tool' + (S.composer.botAuto ? ' on' : '') + '" data-act="toggle-bots" title="글을 올리면 봇들이 첫 반응부터 합의·자연마무리까지 자동으로 이어서 대화합니다. 끄면 봇이 자동으로 달지 않고, 글 아래 🤖 봇 토론 버튼으로 직접 시작할 수 있습니다.">🤖 봇 자동 참여 · 합의까지</button>' +
       '<button class="btn-primary" data-act="post" id="postBtn">게시</button>' +
       '</div>' +
@@ -2592,8 +2763,17 @@ a:hover{text-decoration:underline}
       '<div class="stat-row"><span>AI 연결</span><b style="color:' + (aiOn ? 'var(--accent)' : 'var(--text-3)') + '">' + (aiOn ? '정상' : '키 없음') + '</b></div>' +
       (S.settings.models ? '<p class="hint" style="margin-top:6px">' + esc(S.settings.models.deep) + ' · ' + esc(S.settings.models.fast) + '</p>' : '') +
       '</div>' +
-      '<div class="panel"><h4>노션 승격</h4><p class="hint">글의 <b>📌 노션으로 승격</b>을 누르면 배경·가설·방법·다음 할 일로 정리해 노션 DB 페이지로 만듭니다.</p>' +
-      '<div class="stat-row" style="margin-top:6px"><span>노션 연결</span><b style="color:' + (S.settings.notionConfigured ? 'var(--accent)' : 'var(--text-3)') + '">' + (S.settings.notionConfigured ? '설정됨' : '미설정') + '</b></div></div>' +
+      '<div class="panel"><h4>💡 아이디어 뱅크</h4>' +
+      (function () {
+        var ib = S.settings.ideaBank || {};
+        if (ib.ready) {
+          return '<div class="stat-row"><span>노션 DB</span><b style="color:var(--accent)">연결됨</b></div>' +
+            (ib.url ? '<a class="ib-link" href="' + esc(ib.url) + '" target="_blank" rel="noopener">노션에서 열기 ↗</a>' : '') +
+            (ib.last ? '<p class="hint" style="margin:6px 0 0">마지막 저장: ' + esc(ib.last) + '</p>' : '');
+        }
+        return '<div class="stat-row"><span>노션 DB</span><b style="color:var(--text-3)">첫 저장 때 생성</b></div>';
+      })() +
+      '<p class="hint" style="margin:6px 0 0">Top 5 카드나 글의 <b>📌 노션 아이디어</b>를 누르면 Gemini가 원글·댓글을 정리해 저장합니다.</p></div>' +
       '<div class="panel"><h4>단축키</h4><p class="hint"><span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> 게시 · <span class="kbd">Esc</span> 닫기</p></div>';
   }
 
@@ -2627,10 +2807,43 @@ a:hover{text-decoration:underline}
   }
   /* @pure:search-end */
 
+  /* ------------------------------------------------------------ 주제 칩
+   * #아이디어 · #논문 · #일정 · #잡담 — 채널과 태그를 한 번에 보는 가벼운 분류.
+   * 글 하나는 한 주제에만 속한다(위에서부터 먼저 맞는 것).
+   */
+  var TOPICS = [['아이디어', '💡'], ['논문', '📄'], ['일정', '🗓️'], ['잡담', '☕']];
+  function postTopic(p) {
+    var tags = (p.tags || []).map(function (t) { return String(t).toLowerCase(); });
+    var body = String(p.body || '');
+    if (tags.indexOf('일정') >= 0 || tags.indexOf('마감') >= 0) return '일정';
+    if (p.channel === 'paper') return '논문';
+    if (tags.indexOf('논문') >= 0 || tags.indexOf('pubmed') >= 0 || tags.indexOf('doi') >= 0) return '논문';
+    if (/pubmed\.ncbi|doi\.org\/10\./i.test(body)) return '논문';
+    if (p.channel === 'lounge') return '잡담';
+    if (p.channel === 'research') return '아이디어';
+    return '잡담';
+  }
+
+  function topicChipsHTML() {
+    var chips = TOPICS.map(function (t) {
+      var on = S.topicFilter === t[0];
+      return '<button class="topic-chip' + (on ? ' on' : '') + '" data-act="topic" data-v="' + t[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span>' + t[1] + '</span>#' + t[0] + '</button>';
+    }).join('');
+    return chips + (S.topicFilter
+      ? '<button class="topic-clear" data-act="topic" data-v="" title="주제 필터 해제">✕ ' + esc(S.topicFilter) + '</button>'
+      : '');
+  }
+  function renderTopics() {
+    var box = $('#topicRow');
+    if (box) box.innerHTML = topicChipsHTML();
+  }
+
   function filtered() {
     var list = S.posts.filter(function (p) {
       if (S.filter !== 'all' && S.filter !== 'updates' && S.filter !== 'digest' && p.channel !== S.filter) return false;
       if (S.tagFilter && (p.tags || []).indexOf(S.tagFilter) < 0) return false;
+      if (S.topicFilter && postTopic(p) !== S.topicFilter) return false;
       if (!postMatchesQuery(p, S.query)) return false;
       return true;
     });
@@ -2802,7 +3015,7 @@ a:hover{text-decoration:underline}
       '<div class="cp-foot">' + reactBarHTML(p) +
       '<button class="act" data-act="comment-toggle" data-id="' + esc(p.id) + '" title="댓글">' + chatIcon() + '<span>' + (p.commentCount || 0) + '</span></button>' +
       '<button class="act' + (marked ? ' marked' : '') + '" data-act="bookmark" data-id="' + esc(p.id) + '" title="북마크">' + bookmarkIcon() + '</button>' +
-      '<button class="act notion" data-act="notion" data-id="' + esc(p.id) + '" title="AI로 4단 구조 정리 후 노션에 페이지 생성">📌 <span class="lbl">노션</span></button>' +
+      '<button class="act notion" data-act="idea-save" data-id="' + esc(p.id) + '" title="Gemini로 정리해 노션 아이디어 뱅크에 저장">📌 <span class="lbl">노션</span></button>' +
       ((p.comments || []).length ? '<button class="act theater" data-act="theater" data-id="' + esc(p.id) + '" title="이 글의 봇 대화를 라운지에서 미니 극장처럼 재연합니다">🎬 <span class="lbl">라운지에서 보기</span><span class="lbl-s">라운지</span></button>' : '') +
       '<button class="act' + (debate.running ? ' on' : '') + '" data-act="debate" data-id="' + esc(p.id) + '" title="봇들끼리 대화를 이어갑니다">🤖 봇 토론</button>' +
       moreMenuHTML(p, canEdit && !S.editing[p.id], canDelete && !S.editing[p.id], canPinPost()) +
@@ -2834,7 +3047,8 @@ a:hover{text-decoration:underline}
     }
     var list = filtered();
     var label = S.filter === 'all' ? '전체 피드' : (S.settings.channels && S.settings.channels[S.filter] ? S.settings.channels[S.filter].label : S.filter);
-    if (title) title.textContent = S.tagFilter ? '#' + S.tagFilter : label;
+    renderTopics();
+    if (title) title.textContent = S.topicFilter ? '#' + S.topicFilter + ' 피드' : (S.tagFilter ? '#' + S.tagFilter : label);
     if (sub) sub.textContent = list.length + '개' + (S.query ? ' · "' + S.query + '" 검색' : '');
     if (!list.length) {
       var emptyMsg = S.query
@@ -2947,6 +3161,13 @@ a:hover{text-decoration:underline}
       S.digest.models = res.models || null;
       S.digest.loaded = true;
       if (!S.digest.weekKey && S.digest.weeks.length) S.digest.weekKey = S.digest.weeks[0].weekKey;
+      (S.digest.weeks || []).forEach(function (w) {
+        (w.items || []).forEach(function (it) {
+          if (!it.postId) return;
+          var p = findPost(it.postId);
+          if (p && p.idea && p.idea.url) S.digestSaved[w.weekKey + '|' + it.postId] = { url: p.idea.url, title: p.idea.title };
+        });
+      });
       if (S.filter === 'digest') { renderFeed(); renderLeft(); }
     }).catch(function () {
       S.digest.loading = false;
@@ -2961,13 +3182,22 @@ a:hover{text-decoration:underline}
     return weeks[0];
   }
 
-  function digestCardHTML(it) {
+  function digestCardHTML(it, idx) {
     var tags = (it.tags || []).map(function (t) { return '<span class="dg-tag">#' + esc(t) + '</span>'; }).join('');
     var meta = [];
     if (it.channel) meta.push('#' + it.channel);
     if (it.authorName) meta.push(it.authorName);
     if (it.commentCount) meta.push('💬 ' + it.commentCount);
     if (it.reactionTotal) meta.push('🔥 ' + it.reactionTotal);
+    var key = (S.digest.weekKey || '') + '|' + (it.postId || ('r' + it.rank));
+    var saved = S.digestSaved[key];
+    var busy = !!S.ideaBusy[key];
+    var acts = '<div class="dg-acts">' +
+      (saved
+        ? '<a class="dg-act on" href="' + esc(saved.url) + '" target="_blank" rel="noopener">💡 노션에서 열기 ↗</a>'
+        : '<button class="dg-act' + (busy ? ' busy' : '') + '" data-act="digest-notion" data-i="' + idx + '"' + (busy ? ' disabled' : '') + '>📌 노션 저장</button>') +
+      '<button class="dg-act' + (busy ? ' busy' : '') + '" data-act="digest-deepen" data-i="' + idx + '"' + (busy ? ' disabled' : '') + '>🔎 더 파보기</button>' +
+      '</div>';
     return '<article class="dg-card">' +
       '<div class="dg-rank">' + esc(it.rank) + '</div>' +
       '<div class="dg-main">' +
@@ -2977,7 +3207,7 @@ a:hover{text-decoration:underline}
       '<div class="dg-foot">' + tags +
       (meta.length ? '<span class="dg-meta">' + esc(meta.join(' · ')) + '</span>' : '') +
       (it.postId ? '<button class="dg-go" data-act="digest-go" data-post="' + esc(it.postId) + '">원글 보기 →</button>' : '') +
-      '</div></div></article>';
+      '</div>' + acts + '</div></article>';
   }
 
   function digestHTML() {
@@ -3016,7 +3246,7 @@ a:hover{text-decoration:underline}
         '<b>' + esc(w.weekLabel || '') + '</b><span>' + esc(w.rangeLabel || '') + '</span>' +
         (w.generatedAt ? '<span class="dg-when">' + esc(fullTime(w.generatedAt)) + ' 생성</span>' : '') +
         (w.model ? '<span class="dg-model">' + esc(w.model) + '</span>' : '') + '</div>';
-      body = head + w.items.map(digestCardHTML).join('');
+      body = head + w.items.map(function (it, i) { return digestCardHTML(it, i); }).join('');
     }
 
     var foot = '<p class="dg-note">정리 결과는 시트 <b>WeeklyDigest</b>에 주차별로 쌓입니다. 원문은 카드의 [원글 보기]로 바로 찾을 수 있고, 정리된 문장은 봇·사람이 쓴 원문을 요약한 것입니다 — 실제 근거는 원문에서 확인하세요.</p>';
@@ -3047,6 +3277,116 @@ a:hover{text-decoration:underline}
       S.digest.running = false;
       toast('정리에 실패했습니다. 잠시 뒤 다시 시도해 주세요.', true);
       renderFeed();
+    });
+  }
+
+  /* ------------------------------------------------------------ 투표 · 아이디어 뱅크 */
+  function votePoll(postId, idx) {
+    var p = findPost(postId);
+    if (!p || !p.poll || String(postId).indexOf('tmp') === 0) return;
+    if (S.busy['poll' + postId]) return;
+    S.busy['poll' + postId] = true;
+    api('apiPollVote', S.session, postId, idx).then(function (res) {
+      S.busy['poll' + postId] = false;
+      if (!res || !res.ok) {
+        toast((res && res.error) || '투표하지 못했습니다.', true);
+        renderFeed();
+        return;
+      }
+      if (res.poll) p.poll = res.poll;
+      renderFeed();
+    }).catch(function () {
+      S.busy['poll' + postId] = false;
+      toast('투표하지 못했습니다. 연결을 확인해 주세요.', true);
+    });
+  }
+
+  function ideaResultModal(res) {
+    modal('<div class="modal slim"><div class="modal-head"><div><h3>💡 노션 아이디어 뱅크</h3>' +
+      '<p>' + (res.already ? '이미 저장된 아이디어입니다.' : 'Gemini가 글과 댓글을 정리해 저장했습니다.') + '</p></div>' +
+      '<button class="close" data-act="close-modal">✕</button></div>' +
+      '<div class="modal-body"><div class="idea-done"><b>' + esc(res.title || '아이디어') + '</b>' +
+      ((res.tags || []).length ? '<div class="idea-tags">' + res.tags.map(function (t) { return '<span>#' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
+      '<p class="hint">속성(상태=새 아이디어 · 출처 · 주차 · 태그 · 원글 링크)과 본문(배경·가설·실행단계·기대효과·토론 요약)이 함께 저장되었습니다.</p>' +
+      (res.via === 'rule' ? '<p class="hint warn">AI 정리가 잠시 안 되어 규칙 기반으로 정리했습니다. 노션에서 다듬어 주세요.</p>' : '') +
+      '</div></div><div class="modal-foot">' +
+      '<a class="btn dark" href="' + esc(res.url) + '" target="_blank" rel="noopener">노션에서 열기 ↗</a>' +
+      '<button class="btn ghost" data-act="close-modal">닫기</button></div></div>');
+  }
+
+  function saveIdea(postId) {
+    var p = findPost(postId);
+    if (p && p.idea && p.idea.url) { window.open(p.idea.url, '_blank', 'noopener'); return; }
+    if (S.ideaBusy[postId]) return;
+    S.ideaBusy[postId] = true;
+    toast('Gemini가 글과 댓글을 정리해 노션에 저장하는 중…');
+    api('apiIdeaSave', S.session, { postId: postId }).then(function (res) {
+      S.ideaBusy[postId] = false;
+      if (!res || !res.ok) { toast((res && res.error) || '노션 저장에 실패했습니다.', true); return; }
+      if (p) p.idea = { url: res.url, title: res.title };
+      renderFeed();
+      ideaResultModal(res);
+    }).catch(function () {
+      S.ideaBusy[postId] = false;
+      toast('노션 저장에 실패했습니다. 연결을 확인해 주세요.', true);
+    });
+  }
+
+  function cardItem(t) {
+    var w = digestCurrentWeek();
+    if (!w) return null;
+    var i = Number(t.getAttribute('data-i'));
+    if (!(i >= 0 && i < (w.items || []).length)) return null;
+    return { week: w, item: w.items[i], key: (S.digest.weekKey || '') + '|' + (w.items[i].postId || ('r' + w.items[i].rank)) };
+  }
+
+  function saveIdeaFromCard(t) {
+    var c = cardItem(t);
+    if (!c) return;
+    if (S.digestSaved[c.key]) { window.open(S.digestSaved[c.key].url, '_blank', 'noopener'); return; }
+    if (S.ideaBusy[c.key]) return;
+    S.ideaBusy[c.key] = true;
+    renderFeed();
+    api('apiIdeaSave', S.session, {
+      postId: c.item.postId || '', weekKey: c.week.weekKey, weekLabel: c.week.weekLabel || '',
+      title: c.item.title || '', summary: c.item.summary || '', reason: c.item.reason || '',
+      tags: c.item.tags || [], source: '주간 Top 5', rank: c.item.rank
+    }).then(function (res) {
+      S.ideaBusy[c.key] = false;
+      if (!res || !res.ok) { renderFeed(); toast((res && res.error) || '노션 저장에 실패했습니다.', true); return; }
+      S.digestSaved[c.key] = { url: res.url, title: res.title };
+      renderFeed();
+      ideaResultModal(res);
+    }).catch(function () {
+      S.ideaBusy[c.key] = false;
+      renderFeed();
+      toast('노션 저장에 실패했습니다. 연결을 확인해 주세요.', true);
+    });
+  }
+
+  function deepenFromCard(t) {
+    var c = cardItem(t);
+    if (!c) return;
+    if (S.ideaBusy[c.key]) return;
+    S.ideaBusy[c.key] = true;
+    toast('심화 토론 글을 올리고 봇들을 부르는 중…');
+    api('apiIdeaDeepen', S.session, {
+      postId: c.item.postId || '', weekKey: c.week.weekKey, title: c.item.title || '',
+      summary: c.item.summary || '', reason: c.item.reason || '', tags: c.item.tags || []
+    }).then(function (res) {
+      S.ideaBusy[c.key] = false;
+      if (!res || !res.ok) { toast((res && res.error) || '심화 토론 글을 만들지 못했습니다.', true); return; }
+      var post = res.post;
+      if (!S.posts.some(function (p) { return p.id === post.id; })) S.posts.unshift(post);
+      S.filter = 'all'; S.topicFilter = ''; S.tagFilter = ''; S.sort = 'new';
+      S.openThreads[post.id] = true;
+      renderLeft(); renderMobile(); renderFeed();
+      gotoPost(post.id);
+      runBots(post.id, res.botPlan).then(function () { startDebate(post.id); });
+      toast('심화 토론 글을 올렸습니다. 봇들이 이어서 이야기합니다.');
+    }).catch(function () {
+      S.ideaBusy[c.key] = false;
+      toast('심화 토론 글을 만들지 못했습니다. 연결을 확인해 주세요.', true);
     });
   }
 
@@ -3118,6 +3458,96 @@ a:hover{text-decoration:underline}
   }
 
 
+  /* ------------------------------------------------------------ 투표 · 링크 카드 · 아이디어 표시 */
+  function pollHTML(p) {
+    var poll = p.poll;
+    if (!poll || !(poll.options || []).length) return '';
+    var mine = (typeof poll.myVote === 'number') ? poll.myVote : -1;
+    var total = poll.total || 0;
+    var opts = poll.options.map(function (o, i) {
+      var on = i === mine;
+      return '<button class="poll-opt' + (on ? ' on' : '') + '" data-act="poll-vote" data-id="' + esc(p.id) + '" data-i="' + i + '"' +
+        (String(p.id).indexOf('tmp') === 0 ? ' disabled' : '') + ' aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="po-bar" style="width:' + (o.pct || 0) + '%"></span>' +
+        '<span class="po-t">' + esc(o.text) + '</span>' +
+        '<span class="po-n">' + (total ? (o.pct + '%') : '') + (o.count ? ' <b>' + o.count + '</b>' : '') + '</span>' +
+        (on ? '<span class="po-check">✓</span>' : '') +
+        '</button>';
+    }).join('');
+    return '<div class="poll">' +
+      '<div class="poll-q"><span>🗳️</span>' + esc(poll.question) + '</div>' +
+      '<div class="poll-opts">' + opts + '</div>' +
+      '<div class="poll-foot">' + (total ? '<b>' + total + '표</b> · ' + poll.options.length + '개 항목' : '첫 표를 눌러 주세요') +
+      (mine >= 0 ? ' <span class="poll-mine">· 다시 누르면 취소</span>' : '') + '</div></div>';
+  }
+
+  var LINK_RE = /https?:\/\/[^\s<>"')]+/g;
+  function clientLinkKind(u) {
+    if (/^https?:\/\/(www\.)?pubmed\.ncbi\.nlm\.nih\.gov\/\d+/i.test(u)) return 'pubmed';
+    if (/^https?:\/\/doi\.org\/10\./i.test(u) || /^https?:\/\/dx\.doi\.org\/10\./i.test(u)) return 'doi';
+    if (/^https?:\/\/(www\.)?ncbi\.nlm\.nih\.gov\/pmc\/articles\//i.test(u)) return 'pmc';
+    if (/^https?:\/\/drive\.google\.com\//i.test(u)) return 'drive';
+    if (/^https?:\/\/docs\.google\.com\/(document|spreadsheets|presentation|forms)\/d\//i.test(u)) return 'drive';
+    return '';
+  }
+  function clientLinkUrls(text) {
+    var out = [], m, s = String(text || ''), re = new RegExp(LINK_RE.source, 'g');
+    while ((m = re.exec(s))) {
+      var u = m[0].replace(/[.,;:]+$/, '');
+      if (clientLinkKind(u) && out.indexOf(u) < 0) out.push(u);
+      if (out.length >= 2) break;
+    }
+    return out;
+  }
+  function linkCardsHTML(p) {
+    var urls = clientLinkUrls(p.body);
+    if (!urls.length) return '';
+    var cards = urls.map(function (u) {
+      var o = S.links[u];
+      if (!o) {
+        return '<div class="lp-card loading"><div class="lp-ico">' + (clientLinkKind(u) === 'drive' ? '📁' : '📄') + '</div>' +
+          '<div class="lp-body"><b>링크 정보를 가져오는 중…</b><span class="lp-meta">' + esc(u.replace(/^https?:\/\//, '').slice(0, 60)) + '</span></div></div>';
+      }
+      if (!o.ok || !o.title) {
+        return '<a class="lp-card" href="' + esc(u) + '" target="_blank" rel="noopener"><div class="lp-ico">' + (clientLinkKind(u) === 'drive' ? '📁' : '🔗') + '</div>' +
+          '<div class="lp-body"><b>' + esc(u.replace(/^https?:\/\//, '').slice(0, 70)) + '</b><span class="lp-meta">미리보기를 만들지 못했습니다 · 열기 ↗</span></div></a>';
+      }
+      var meta = [];
+      if (o.authors) meta.push(o.authors);
+      if (o.year) meta.push(o.year);
+      if (o.venue) meta.push(o.venue);
+      if (o.pmid) meta.push('PMID ' + o.pmid);
+      var ico = o.kind === 'drive' || o.kind === 'drive-folder' ? '📁' : (o.kind === 'doi' ? '🔗' : '📄');
+      return '<a class="lp-card" href="' + esc(o.url || u) + '" target="_blank" rel="noopener">' +
+        '<div class="lp-ico">' + ico + '</div><div class="lp-body"><b>' + esc(o.title) + '</b>' +
+        (meta.length ? '<span class="lp-meta">' + esc(meta.join(' · ')) + '</span>' : '') +
+        (o.summary ? '<span class="lp-sum">' + esc(o.summary) + '</span>' : '') + '</div></a>';
+    }).join('');
+    return '<div class="lp-wrap">' + cards + '</div>';
+  }
+  function ideaChipHTML(p) {
+    if (!p.idea || !p.idea.url) return '';
+    return '<a class="idea-chip" href="' + esc(p.idea.url) + '" target="_blank" rel="noopener" title="노션 아이디어 뱅크에서 열기">' +
+      '<span>💡</span>' + esc(p.idea.title || '노션 아이디어 뱅크') + ' <span class="ic-go">↗</span></a>';
+  }
+
+  /* 링크 미리보기 불러오기 — 화면에 보이는 글에서 아직 안 가져온 URL만(한 번에 6개). */
+  function loadLinkPreviews() {
+    var need = [];
+    (S.posts || []).slice(0, 30).forEach(function (p) {
+      clientLinkUrls(p.body).forEach(function (u) {
+        if (!S.links[u] && !S.linksAsked[u]) { S.linksAsked[u] = true; need.push(u); }
+      });
+    });
+    if (!need.length) return;
+    api('apiLinkPreview', S.session, need.slice(0, 6)).then(function (res) {
+      if (!res || !res.ok || !res.items) return;
+      var got = 0;
+      Object.keys(res.items).forEach(function (u) { S.links[u] = res.items[u]; got++; });
+      if (got) renderFeed();
+    }).catch(function () {});
+  }
+
   function postHTML(p) {
     var pending = String(p.id).indexOf('tmp') === 0;
     var botAuthor = String(p.authorId).indexOf('bot:') === 0;
@@ -3174,7 +3604,6 @@ a:hover{text-decoration:underline}
     var bodyHTML = editing
       ? editBoxHTML(p)
       : '<div class="post-body">' + fmtBody(p.body) + '</div>';
-
     return '' +
       '<article class="post' + (pending ? ' pending' : '') + (p.failed ? ' failed' : '') + (pinned ? ' pinned' : '') + '" data-post="' + esc(p.id) + '">' +
       '<div class="post-head">' + ava +
@@ -3190,6 +3619,7 @@ a:hover{text-decoration:underline}
       moreMenuHTML(p, canEdit && !editing, canDelete && !editing, canPin) +
       '</div>' +
       bodyHTML +
+      (editing ? '' : (pollHTML(p) + linkCardsHTML(p) + ideaChipHTML(p))) +
       (editing ? '' : ((p.tags || []).length ? '<div class="post-tags">' + p.tags.map(function (t) { return '<span class="t" data-act="tag" data-v="' + esc(t) + '">#' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
         (atts ? '<div class="atts' + (hasImg ? ' imgs' : '') + '">' + atts + '</div>' : '')) +
       sumHTML +
@@ -3197,7 +3627,7 @@ a:hover{text-decoration:underline}
       reactBtn +
       '<button class="act" data-act="comment-toggle" data-id="' + esc(p.id) + '" title="댓글">' + chatIcon() + '<span>' + (p.commentCount || 0) + '</span></button>' +
       '<button class="act' + (marked ? ' marked' : '') + '" data-act="bookmark" data-id="' + esc(p.id) + '" title="북마크">' + bookmarkIcon() + '</button>' +
-      '<button class="act notion" data-act="notion" data-id="' + esc(p.id) + '" title="AI로 4단 구조 정리 후 노션에 페이지 생성">📌 <span class="lbl">노션으로 승격</span></button>' +
+      '<button class="act notion" data-act="idea-save" data-id="' + esc(p.id) + '" title="Gemini로 정리해 노션 아이디어 뱅크에 저장">📌 <span class="lbl">노션 아이디어</span></button>' +
       ((p.comments || []).length ? '<button class="act theater" data-act="theater" data-id="' + esc(p.id) + '" title="이 글의 봇 대화를 라운지에서 미니 극장처럼 재연합니다">🎬 <span class="lbl">라운지에서 보기</span><span class="lbl-s">라운지</span></button>' : '') +
       '<button class="act' + (S.debate[p.id] && S.debate[p.id].running ? ' on' : '') + '" data-act="debate" data-id="' + esc(p.id) + '" title="봇들끼리 대화를 이어갑니다">🤖 봇 토론</button>' +
       '</div>' +
@@ -3205,14 +3635,14 @@ a:hover{text-decoration:underline}
       '</article>';
   }
 
-  /* 헤더 우측 상단 ⋮ 더보기 메뉴 — 수정·삭제 권한이 있거나 관리자(고정)일 때 */
+  /* 헤더 우측 상단 ⋮ 더보기 메뉴 — 수정·삭제 권한이 있거나 관리자(고정)일 때 + 누구나 아이디어 저장 */
   function moreMenuHTML(p, canEdit, canDelete, canPin) {
-    if (!canEdit && !canDelete && !canPin) return '';
     var id = esc(p.id);
     var open = String(S.menu) === String(p.id);
     return '<div class="post-menu' + (open ? ' open' : '') + '" data-menu="' + id + '">' +
       '<button class="post-more' + (open ? ' on' : '') + '" data-act="post-menu" data-id="' + id + '" title="더보기" aria-label="더보기" aria-haspopup="menu" aria-expanded="' + (open ? 'true' : 'false') + '">' + moreIcon() + '</button>' +
       '<div class="post-menu-list" role="menu">' +
+      (String(p.id).indexOf('tmp') === 0 ? '' : '<button class="mi" role="menuitem" data-act="idea-save" data-id="' + id + '">💡<span>' + (p.idea ? '노션 아이디어 열기' : '노션 아이디어로 저장') + '</span></button>') +
       (canEdit ? '<button class="mi" role="menuitem" data-act="edit-start" data-id="' + id + '">' + pencilIcon() + '<span>수정</span></button>' : '') +
       (canPin ? '<button class="mi" role="menuitem" data-act="pin-post" data-id="' + id + '">📌<span>' + (p.pinned ? '고정 해제' : '상단 고정') + '</span></button>' : '') +
       (canDelete ? '<button class="mi danger" role="menuitem" data-act="delete-post" data-id="' + id + '">' + trashIcon() + '<span>삭제</span></button>' : '') +
@@ -3369,6 +3799,29 @@ a:hover{text-decoration:underline}
       S.filter = v; S.tagFilter = ''; renderLeft(); renderMobile(); renderFeed(); if (window.innerWidth < 860) window.scrollTo({ top: 0, behavior: 'smooth' }); return;
     }
     if (act === 'tag') { S.tagFilter = S.tagFilter === v ? '' : v; renderLeft(); renderFeed(); return; }
+    if (act === 'topic') {
+      var nextTopic = (String(S.topicFilter) === String(v)) ? '' : String(v || '');
+      S.topicFilter = nextTopic;
+      if (nextTopic && (S.filter === 'updates' || S.filter === 'digest')) S.filter = 'all';
+      renderTopics(); renderLeft(); renderMobile(); renderFeed(); return;
+    }
+    if (act === 'poll-toggle') { S.composer.poll = S.composer.poll ? null : { question: '', options: ['', ''] }; refreshComposer(); return; }
+    if (act === 'poll-off') { syncPollFromDom(); S.composer.poll = null; refreshComposer(); return; }
+    if (act === 'poll-opt-add') {
+      syncPollFromDom();
+      if ((S.composer.poll.options || []).length < 5) S.composer.poll.options.push('');
+      refreshComposer(); return;
+    }
+    if (act === 'poll-opt-remove') {
+      syncPollFromDom();
+      var pi = Number(t.getAttribute('data-i'));
+      if ((S.composer.poll.options || []).length > 2) S.composer.poll.options.splice(pi, 1);
+      refreshComposer(); return;
+    }
+    if (act === 'poll-vote') { votePoll(id, Number(t.getAttribute('data-i'))); return; }
+    if (act === 'idea-save') { S.menu = ''; saveIdea(id); return; }
+    if (act === 'digest-notion') { saveIdeaFromCard(t); return; }
+    if (act === 'digest-deepen') { deepenFromCard(t); return; }
     if (act === 'sort') { S.sort = v; $all('.sort-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); }); renderFeed(); return; }
     if (act === 'attach') { var fi = $('#fileInput'); if (fi) fi.click(); return; }
     if (act === 'rm-att') { S.composer.atts.splice(Number(t.getAttribute('data-i')), 1); refreshComposer(); return; }
@@ -3397,8 +3850,7 @@ a:hover{text-decoration:underline}
     if (act === 'comment-send') { sendComment(id); return; }
     if (act === 'debate') { startDebate(id); return; }
     if (act === 'stop-debate') { stopDebate(id); return; }
-    if (act === 'notion') { openNotion(id); return; }
-    if (act === 'lightbox') { openLightbox(t.getAttribute('data-src')); return; }
+    if (act === 'notion') { openNotion(id); return; }    if (act === 'lightbox') { openLightbox(t.getAttribute('data-src')); return; }
     if (act === 'close-modal') { closeModal(); return; }
     if (act === 'profile') { openProfile(); return; }
     if (act === 'logout') { logout(); return; }
@@ -3440,6 +3892,10 @@ a:hover{text-decoration:underline}
   }
 
   function onInput(e) {
+    if (e.target && (e.target.id === 'pollQuestion' || (e.target.getAttribute && e.target.getAttribute('data-poll-opt') !== null))) {
+      syncPollFromDom();
+      return;
+    }
     if (e.target && (e.target.id === 'searchInput' || e.target.id === 'feedSearchInput')) {
       S.query = e.target.value || '';
       var other = $(e.target.id === 'searchInput' ? '#feedSearchInput' : '#searchInput');
@@ -3494,12 +3950,27 @@ a:hover{text-decoration:underline}
     var old = $('#composer');
     if (!old) return;
     var body = $('#postBody') ? $('#postBody').value : '';
+    syncPollFromDom();
     var wrap = document.createElement('div');
     wrap.innerHTML = composerHTML();
     old.replaceWith(wrap.firstChild);
     setupComposer();
     var ta = $('#postBody');
     if (ta) { ta.value = body; autoGrow(ta); ta.focus(); }
+  }
+
+  /* 투표 입력값을 상태로 옮긴다(입력 중에는 다시 그리지 않는다 — 포커스 유지). */
+  function syncPollFromDom() {
+    var p = S.composer.poll;
+    if (!p) return;
+    var q = $('#pollQuestion');
+    if (q) p.question = q.value;
+    var opts = p.options || [];
+    $all('[data-poll-opt]').forEach(function (inp) {
+      var i = Number(inp.getAttribute('data-poll-opt'));
+      if (i >= 0 && i < opts.length) opts[i] = inp.value;
+    });
+    p.options = opts;
   }
 
   /* ------------------------------------------------------------ posting */
@@ -3510,6 +3981,15 @@ a:hover{text-decoration:underline}
     var atts = S.composer.atts;
     if (!body && !atts.length) { toast('내용을 입력해 주세요.', true); return; }
     if (!S.user) return;
+    /* 투표 — 질문 + 항목 2개 이상일 때만 붙인다. */
+    var poll = null;
+    if (S.composer.poll) {
+      syncPollFromDom();
+      var pq = String((S.composer.poll.question || '')).trim();
+      var popts = (S.composer.poll.options || []).map(function (x) { return String(x || '').trim(); }).filter(function (x) { return x; });
+      if (pq && popts.length >= 2) poll = { question: pq, options: popts.slice(0, 5) };
+      else if (pq || popts.length) toast('투표는 질문과 항목 2개 이상이 필요해요. 투표 없이 올립니다.', true);
+    }
     S.busy.post = true;
     var tempId = 'tmp' + Date.now();
     var now = new Date().toISOString();
@@ -3523,16 +4003,20 @@ a:hover{text-decoration:underline}
       }),
       likeCount: 0, liked: false, bookmarked: false, mine: true, commentCount: 0, comments: [], pending: true
     };
+    if (poll) {
+      temp.poll = { question: poll.question, options: poll.options.map(function (t) { return { text: t, count: 0, pct: 0 }; }), total: 0, myVote: -1 };
+    }
     S.posts.unshift(temp);
     if (ta) ta.value = '';
     if (ta) autoGrow(ta);
     S.composer.atts = [];
+    S.composer.poll = null;
     refreshComposer();
     renderFeed();
     var wantBots = S.composer.botAuto, wantDebate = S.composer.debate && wantBots;
 
     api('apiCreatePost', S.session, {
-      body: body, channel: S.composer.channel,
+      body: body, channel: S.composer.channel, poll: poll,
       attachments: atts.map(function (a) { return { name: a.name, mimeType: a.mimeType, data: a.data }; })
     }).then(function (res) {
       S.busy.post = false;
@@ -4488,7 +4972,7 @@ a:hover{text-decoration:underline}
       if (Object.keys(S.debate).some(function (k) { return S.debate[k].running; })) return;
       api('apiFeed', S.session).then(function (res) {
         if (!res || !res.ok) return;
-        var sig = function (f) { return (f.posts || []).map(function (p) { return p.id + ':' + p.likeCount + ':' + p.commentCount + ':' + (p.reactionTotal || 0) + ':' + (p.editCount || 0) + ':' + (p.pinned ? 1 : 0); }).join('|'); };
+        var sig = function (f) { return (f.posts || []).map(function (p) { return p.id + ':' + p.likeCount + ':' + p.commentCount + ':' + (p.reactionTotal || 0) + ':' + (p.editCount || 0) + ':' + (p.pinned ? 1 : 0) + ':' + (p.poll ? p.poll.total : 0) + ':' + (p.poll ? p.poll.myVote : -1); }).join('|'); };
         var nextUnread = (res.feed && res.feed.notifications) ? (res.feed.notifications.unread || 0) : ((S.notif && S.notif.unread) || 0);
         if (sig(res.feed) === sig({ posts: S.posts }) && nextUnread === ((S.notif && S.notif.unread) || 0)) return;
         var hadFocus = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-draft');
