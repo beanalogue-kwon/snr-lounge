@@ -460,6 +460,10 @@ a:hover{text-decoration:underline}
 .toast{background:var(--slate);color:#F2EFE4;font-size:12.5px;padding:9px 16px;border-radius:999px;box-shadow:var(--shadow-lg);animation:pop .2s ease both}
 [data-theme="dark"] .toast{background:var(--accent);color:#08201E}
 .toast.err{background:var(--rose);color:#fff}
+.net-bar{position:fixed;left:0;right:0;top:0;z-index:260;padding:8px 14px;font-size:12.5px;line-height:1.45;text-align:center;background:var(--amber,#B7791F);color:#241A05;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.net-bar.warn{background:#B7791F;color:#241A05}
+[data-theme="dark"] .net-bar{background:#8A5A12;color:#FFF6E2}
+@media (max-width:520px){.net-bar{font-size:12px;padding:7px 12px}}
 
 /* lightbox */
 .lightbox{position:fixed;inset:0;z-index:300;background:rgba(8,14,15,.9);display:grid;place-items:center;padding:24px}
@@ -1400,8 +1404,9 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
         clearTimeout(timer);
         var res = parseRes(text);
         if (!res) { reject(new Error('서버 응답을 읽지 못했습니다.')); return; }
+        netOk_();
         resolve(res);
-      }).catch(function (err) { clearTimeout(timer); try { window.__lastApiError = String((err && err.message) || err); } catch (e) {} reject(err); });
+      }).catch(function (err) { clearTimeout(timer); try { window.__lastApiError = String((err && err.message) || err); } catch (e) {} netFail_(); reject(err); });
     });
   }
 
@@ -1449,6 +1454,72 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
     setTimeout(function () { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; }, 2600);
     setTimeout(function () { t.remove(); }, 3100);
   }
+  /* 📴 연결 상태 배너 — 오프라인이거나 요청이 연달아 실패하면 화면 맨 위에 남겨 둔다 */
+  var NET = { fails: 0, t: null };
+  function netBar_(msg, kind) {
+    var el = document.getElementById('netBar');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'netBar';
+      document.body.appendChild(el);
+    }
+    if (!msg) {
+      el.style.display = 'none';
+      el.textContent = '';
+      return;
+    }
+    el.className = 'net-bar' + (kind ? ' ' + kind : '');
+    el.style.display = 'block';
+    el.textContent = msg;
+  }
+  function netFail_() {
+    NET.fails++;
+    if (navigator.onLine === false) {
+      netBar_('📴 오프라인입니다. 저장된 화면을 보여 드리고, 연결되면 자동으로 새 소식을 받아옵니다.', 'warn');
+    } else if (NET.fails >= 3) {
+      netBar_('⚠️ 서버에 연결하지 못했습니다. 잠시 뒤 계속 시도합니다 — 화면은 마지막으로 받은 내용입니다.', 'warn');
+    }
+  }
+  function netOk_() {
+    if (!NET.fails && navigator.onLine !== false) return;
+    NET.fails = 0;
+    netBar_('');
+    if (window.__feedStale) {
+      window.__feedStale = false;
+      toast('연결되었습니다. 아래로 당기면 최신 소식을 받아옵니다.');
+    }
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('online', netOk_);
+    window.addEventListener('offline', function () {
+      netBar_('📴 오프라인입니다. 저장된 화면을 보여 드리고, 연결되면 자동으로 새 소식을 받아옵니다.', 'warn');
+    });
+  }
+
+  /* 🔊 글 읽어주기 (Web Speech) — 본문을 한국어로 읽고, 다시 누르면 멈춘다 */
+  var SAY = { id: '' };
+  function speakPost(p) {
+    if (!p) return;
+    var synth = window.speechSynthesis;
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+      toast('이 브라우저는 읽어주기를 지원하지 않습니다.', true);
+      return;
+    }
+    synth.cancel();
+    if (SAY.id && SAY.id === String(p.id)) { SAY.id = ''; toast('읽어주기를 멈췄습니다.'); return; }
+    var text = String(p.body || '').replace(/\s+/g, ' ').trim();
+    if (!text) { toast('읽을 본문이 없습니다.', true); return; }
+    if (text.length > 1200) text = text.slice(0, 1200) + ' …';
+    var u = new SpeechSynthesisUtterance((p.authorName ? p.authorName + '님의 글입니다. ' : '') + text);
+    u.lang = 'ko-KR';
+    u.rate = 1.05;
+    u.onend = function () { SAY.id = ''; };
+    u.onerror = function () { SAY.id = ''; };
+    SAY.id = String(p.id);
+    synth.speak(u);
+    toast('🔊 읽어 드립니다 — 다시 누르면 멈춥니다.');
+  }
+
   function timeAgo(iso) {
     var t = new Date(iso).getTime();
     if (!t) return '';
@@ -1571,6 +1642,7 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
           }
         }).catch(function () {
           /* 오프라인이거나 일시 오류 → 캐시 화면을 그대로 둔다. */
+          window.__feedStale = true;
           if (!fromCache) showJoin();
           else toast('최신 소식을 받지 못했습니다. 저장된 화면을 보여 드려요.', true);
         });
@@ -3145,6 +3217,7 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
       '<div class="cp-foot">' + reactBarHTML(p) +
       '<button class="act" data-act="comment-toggle" data-id="' + esc(p.id) + '" title="댓글">' + chatIcon() + '<span>' + (p.commentCount || 0) + '</span></button>' +
       '<button class="act' + (marked ? ' marked' : '') + '" data-act="bookmark" data-id="' + esc(p.id) + '" title="북마크">' + bookmarkIcon() + '</button>' +
+      '<button class="act' + (typeof SAY !== 'undefined' && SAY.id === String(p.id) ? ' on' : '') + '" data-act="read" data-id="' + esc(p.id) + '" title="글 읽어주기">🔊</button>' +
       '<button class="act notion" data-act="idea-save" data-id="' + esc(p.id) + '" title="Gemini로 정리해 노션 아이디어 뱅크에 저장">📌 <span class="lbl">노션</span></button>' +
       ((p.comments || []).length ? '<button class="act theater" data-act="theater" data-id="' + esc(p.id) + '" title="이 글의 봇 대화를 라운지에서 미니 극장처럼 재연합니다">🎬 <span class="lbl">라운지에서 보기</span><span class="lbl-s">라운지</span></button>' : '') +
       '<button class="act' + (debate.running ? ' on' : '') + '" data-act="debate" data-id="' + esc(p.id) + '" title="봇들끼리 대화를 이어갑니다">🤖 봇 토론</button>' +
@@ -3758,6 +3831,7 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
       reactBtn +
       '<button class="act" data-act="comment-toggle" data-id="' + esc(p.id) + '" title="댓글">' + chatIcon() + '<span>' + (p.commentCount || 0) + '</span></button>' +
       '<button class="act' + (marked ? ' marked' : '') + '" data-act="bookmark" data-id="' + esc(p.id) + '" title="북마크">' + bookmarkIcon() + '</button>' +
+      '<button class="act' + (typeof SAY !== 'undefined' && SAY.id === String(p.id) ? ' on' : '') + '" data-act="read" data-id="' + esc(p.id) + '" title="글 읽어주기">🔊</button>' +
       '<button class="act notion" data-act="idea-save" data-id="' + esc(p.id) + '" title="Gemini로 정리해 노션 아이디어 뱅크에 저장">📌 <span class="lbl">노션 아이디어</span></button>' +
       ((p.comments || []).length ? '<button class="act theater" data-act="theater" data-id="' + esc(p.id) + '" title="이 글의 봇 대화를 라운지에서 미니 극장처럼 재연합니다">🎬 <span class="lbl">라운지에서 보기</span><span class="lbl-s">라운지</span></button>' : '') +
       '<button class="act' + (S.debate[p.id] && S.debate[p.id].running ? ' on' : '') + '" data-act="debate" data-id="' + esc(p.id) + '" title="봇들끼리 대화를 이어갑니다">🤖 봇 토론</button>' +
@@ -4066,6 +4140,7 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
     if (act === 'delete-comment') { confirmDeleteComment(id, t.getAttribute('data-post')); return; }
     if (act === 'confirm-yes') { runConfirm(); return; }
     if (act === 'bookmark') { toggleBookmark(id); return; }
+    if (act === 'read') { speakPost(findPost(id)); return; }
     if (act === 'comment-toggle') {
       var ta = $('#postBody');
       S.openThreads[id] = !S.openThreads[id];
