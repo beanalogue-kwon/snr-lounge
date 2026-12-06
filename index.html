@@ -988,6 +988,62 @@ a:hover{text-decoration:underline}
 .nr-post{font-size:11px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nr-dot{width:7px;height:7px;border-radius:50%;background:var(--rose);flex:none;margin-top:6px}
 
+/* ---------------------------------------------------------- v1.7.0 — 알림 드로어 + Web Notification */
+.notif-ov{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.3);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .22s}
+.notif-ov.open{opacity:1;pointer-events:auto}
+.notif-drawer{
+  position:fixed;top:0;right:0;bottom:0;width:380px;max-width:100vw;z-index:71;
+  background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow-lg);
+  display:flex;flex-direction:column;
+  transform:translateX(102%);transition:transform .26s cubic-bezier(.32,.72,0,1)
+}
+.notif-ov.open .notif-drawer{transform:none}
+.nd-head{
+  display:flex;align-items:center;gap:8px;padding:15px 14px 11px;
+  border-bottom:1px solid var(--line);flex:0 0 auto
+}
+.nd-head h3{margin:0;font-size:15px;font-weight:700;flex:1;display:flex;align-items:center;gap:7px}
+.nd-unread-badge{
+  font-size:10px;font-weight:800;color:#fff;background:var(--rose);
+  padding:1px 6px;border-radius:999px;line-height:16px
+}
+.nd-perm-btn{
+  display:inline-flex;align-items:center;gap:5px;font-size:11.5px;
+  color:var(--text-2);padding:4px 9px;border-radius:9px;border:1px solid var(--line);
+  background:var(--surface-2);transition:.15s;white-space:nowrap
+}
+.nd-perm-btn:hover{border-color:var(--accent-2);color:var(--accent)}
+.nd-perm-btn.on{color:var(--accent);border-color:var(--accent-soft);background:var(--accent-soft);font-weight:650}
+[data-theme="dark"] .nd-perm-btn.on{color:var(--accent-2)}
+.nd-read-all{
+  font-size:12px;color:var(--accent);font-weight:650;padding:5px 9px;
+  border-radius:8px;white-space:nowrap
+}
+.nd-read-all:hover{background:var(--accent-soft)}
+.nd-close{
+  width:30px;height:30px;border-radius:8px;color:var(--text-3);font-size:13px;
+  display:grid;place-items:center;flex:0 0 auto
+}
+.nd-close:hover{background:var(--surface-2);color:var(--text)}
+.nd-body{flex:1;overflow-y:auto;padding:6px 8px 24px;overscroll-behavior:contain}
+.nd-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:44px 20px;gap:8px;color:var(--text-3);text-align:center
+}
+.nd-empty-ico{font-size:28px;line-height:1}
+/* 드로어 안에서 쓰는 notif-row 재정의 */
+.nd-body .notif-row{border-radius:11px;border-bottom:0;margin-bottom:1px}
+@media(max-width:860px){
+  .notif-drawer{
+    top:auto;right:0;left:0;bottom:0;width:100%;max-width:none;border-left:0;
+    border-top:1px solid var(--line);border-radius:18px 18px 0 0;
+    height:88svh;height:88vh;
+    transform:translateY(102%)
+  }
+  .nd-head{padding:14px 14px 10px}
+  .nd-perm-btn{font-size:11px;padding:3px 8px}
+}
+
 /* 하단 버전 표기 */
 .app-foot{
   max-width:var(--maxw);margin:0 auto;padding:16px 20px 26px;display:flex;align-items:center;justify-content:center;
@@ -1906,6 +1962,7 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
       '<span class="af-lab">S&amp;R Lab</span></footer>' +
       '<div class="mobile-bar" id="mobileBar"></div>' +
       '<div class="toasts" id="toasts"></div>' +
+      '<div id="notifDrawerRoot"></div>' +
       '<div id="modalRoot"></div>';
     applyTheme(S.theme);
     renderLeft(); renderRight(); renderMobile(); renderFeed();
@@ -3607,24 +3664,121 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
       (n.unread ? '<span class="nr-dot"></span>' : '') + '</button>';
   }
 
-  function openNotifications() {
+  /* ------------------------------------------------------------ 알림 드로어 */
+  function webNotifEnabled() {
+    try { return localStorage.getItem('snrlounge.webNotif') === '1'; } catch (e) { return false; }
+  }
+  function setWebNotifEnabled(val) {
+    try { localStorage.setItem('snrlounge.webNotif', val ? '1' : '0'); } catch (e) {}
+  }
+
+  function notifDrawerHTML() {
     var items = (S.notif && S.notif.items) || [];
     var unread = (S.notif && S.notif.unread) || 0;
-    modal('<div class="modal slim notif-modal"><div class="modal-head"><div><h3>🔔 알림</h3>' +
-      '<p>내 글의 새 댓글과 @' + esc(S.user.nickname) + ' 멘션입니다.' + (unread ? ' 읽지 않은 알림 ' + unread + '건' : ' 모두 읽었습니다.') + '</p></div>' +
-      '<button class="close" data-act="close-modal">✕</button></div>' +
-      '<div class="modal-body" style="padding-top:10px">' +
-      (items.length ? items.map(notifItemHTML).join('')
-        : '<div style="text-align:center;padding:26px 10px"><div style="font-size:24px">🔔</div><p class="hint" style="margin:6px 0 0">아직 알림이 없습니다. 내 글에 댓글이 달리거나 누군가 @' + esc(S.user.nickname) + '로 부르면 여기에 모입니다.</p></div>') +
-      '</div><div class="modal-foot"><button class="btn ghost" data-act="close-modal" style="margin-left:auto">닫기</button></div></div>');
-    if (unread) {
-      S.notif.unread = 0;
-      S.notif.items = items.map(function (n) { var c = {}; for (var k in n) c[k] = n[k]; c.unread = false; return c; });
-      api('apiNotificationsRead', S.session).catch(function () {});
-      var bell = $('#notifBtn');
-      if (bell) { bell.classList.remove('has-unread'); var b = bell.querySelector('.bell-badge'); if (b) b.remove(); }
+    var permOn = webNotifEnabled() && (typeof Notification !== 'undefined') && Notification.permission === 'granted';
+    var permSupported = typeof Notification !== 'undefined';
+    return '<div class="notif-ov" id="notifOv"><div class="notif-drawer" id="notifPanel">' +
+      '<div class="nd-head">' +
+      '<h3>🔔 알림' + (unread ? '<span class="nd-unread-badge">' + (unread > 9 ? '9+' : unread) + '</span>' : '') + '</h3>' +
+      (permSupported ? '<button class="nd-perm-btn' + (permOn ? ' on' : '') + '" data-act="notif-toggle-web" title="브라우저 푸시 알림 켜기/끄기">' + (permOn ? '🔔 ON' : '🔕 OFF') + '</button>' : '') +
+      (unread ? '<button class="nd-read-all" data-act="notif-read-all">모두 읽음</button>' : '') +
+      '<button class="nd-close" data-act="notif-close" title="닫기">✕</button>' +
+      '</div>' +
+      '<div class="nd-body">' +
+      (items.length
+        ? items.map(notifItemHTML).join('')
+        : '<div class="nd-empty"><div class="nd-empty-ico">🔔</div><p class="hint" style="margin:4px 0 0">아직 알림이 없습니다.<br>내 글에 댓글이 달리거나<br>누군가 @' + esc(S.user.nickname) + '로 부르면 여기에 모입니다.</p></div>') +
+      '</div></div></div>';
+  }
+
+  function openNotifDrawer() {
+    var root = $('#notifDrawerRoot');
+    if (!root) return;
+    root.innerHTML = notifDrawerHTML();
+    var ov = root.querySelector('#notifOv');
+    if (!ov) return;
+    /* 오버레이 클릭 → 닫기 */
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeNotifDrawer(); });
+    /* 애니메이션: 다음 프레임에 open 추가 */
+    requestAnimationFrame(function () { requestAnimationFrame(function () { ov.classList.add('open'); }); });
+  }
+
+  function closeNotifDrawer() {
+    var root = $('#notifDrawerRoot');
+    if (!root) return;
+    var ov = root.querySelector('#notifOv');
+    if (!ov) return;
+    ov.classList.remove('open');
+    setTimeout(function () { if (root) root.innerHTML = ''; }, 300);
+  }
+
+  function reRenderNotifDrawer() {
+    var root = $('#notifDrawerRoot');
+    if (!root || !root.querySelector('#notifOv')) return; /* 열려 있지 않으면 무시 */
+    var body = root.querySelector('.nd-body');
+    var head = root.querySelector('.nd-head');
+    if (!body || !head) return;
+    var items = (S.notif && S.notif.items) || [];
+    var unread = (S.notif && S.notif.unread) || 0;
+    var permOn = webNotifEnabled() && (typeof Notification !== 'undefined') && Notification.permission === 'granted';
+    var permSupported = typeof Notification !== 'undefined';
+    head.innerHTML =
+      '<h3>🔔 알림' + (unread ? '<span class="nd-unread-badge">' + (unread > 9 ? '9+' : unread) + '</span>' : '') + '</h3>' +
+      (permSupported ? '<button class="nd-perm-btn' + (permOn ? ' on' : '') + '" data-act="notif-toggle-web">' + (permOn ? '🔔 ON' : '🔕 OFF') + '</button>' : '') +
+      (unread ? '<button class="nd-read-all" data-act="notif-read-all">모두 읽음</button>' : '') +
+      '<button class="nd-close" data-act="notif-close" title="닫기">✕</button>';
+    body.innerHTML = items.length
+      ? items.map(notifItemHTML).join('')
+      : '<div class="nd-empty"><div class="nd-empty-ico">🔔</div><p class="hint" style="margin:4px 0 0">아직 알림이 없습니다.</p></div>';
+  }
+
+  function markAllNotifRead() {
+    var items = (S.notif && S.notif.items) || [];
+    if (!items.length) return;
+    S.notif.unread = 0;
+    S.notif.items = items.map(function (n) { var c = {}; for (var k in n) c[k] = n[k]; c.unread = false; return c; });
+    api('apiNotificationsRead', S.session).catch(function () {});
+    updateBell();
+    reRenderNotifDrawer();
+  }
+
+  function toggleNotifWeb() {
+    var current = webNotifEnabled();
+    if (!current) {
+      /* 켜기 — 권한 요청 */
+      if (typeof Notification === 'undefined') { toast('이 브라우저는 알림을 지원하지 않습니다.', true); return; }
+      Notification.requestPermission().then(function (perm) {
+        if (perm === 'granted') {
+          setWebNotifEnabled(true);
+          reRenderNotifDrawer();
+          toast('브라우저 알림이 켜졌습니다.');
+        } else {
+          toast('알림 권한이 거부되었습니다. 브라우저 설정에서 허용해 주세요.', true);
+        }
+      });
+    } else {
+      setWebNotifEnabled(false);
+      reRenderNotifDrawer();
+      toast('브라우저 알림이 꺼졌습니다.');
     }
   }
+
+  function fireWebNotif(item) {
+    if (!webNotifEnabled()) return;
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    var title = item.type === 'mention' ? item.actor + '님이 나를 언급했습니다' : item.actor + '님이 내 글에 댓글을 남겼습니다';
+    var body = item.body || item.postSnippet || '';
+    var n = new Notification(title, { body: body, icon: 'icon-192.png', tag: String(item.postId) });
+    n.onclick = function () {
+      window.focus();
+      closeNotifDrawer();
+      gotoPost(item.postId);
+      n.close();
+    };
+  }
+
+  /* ---- 구 openNotifications: 드로어로 대체됨 (alias 유지) ---- */
+  function openNotifications() { openNotifDrawer(); }
 
   /* 헤더 종 아이콘 배지 갱신 — 폴링 뒤에도 숫자가 바로 바뀌게 */
   function updateBell() {
@@ -3646,6 +3800,7 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
   /* 알림에서 해당 글로 이동 — 채널·태그·검색을 풀고 그 글까지 스크롤한다. */
   function gotoPost(postId) {
     closeModal();
+    closeNotifDrawer();
     S.filter = 'all'; S.tagFilter = ''; S.query = '';
     var si = $('#searchInput'), fi = $('#feedSearchInput');
     if (si) si.value = '';
@@ -4052,8 +4207,27 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
 
     if (act === 'mic') { micStart(t, t.getAttribute('data-mic')); return; }
     if (act === 'post-menu') { S.menu = String(S.menu) === String(id) ? '' : String(id); renderFeed(); return; }
-    if (act === 'notif-open') { openNotifications(); return; }
-    if (act === 'notif-go') { gotoPost(t.getAttribute('data-post')); return; }
+    if (act === 'notif-open') { openNotifDrawer(); return; }
+    if (act === 'notif-close') { closeNotifDrawer(); return; }
+    if (act === 'notif-read-all') { markAllNotifRead(); return; }
+    if (act === 'notif-toggle-web') { toggleNotifWeb(); return; }
+    if (act === 'notif-go') {
+      /* 드로어 안의 항목 클릭: 개별 항목을 읽음 처리 후 이동 */
+      var pid = t.getAttribute('data-post');
+      var items2 = (S.notif && S.notif.items) || [];
+      var itemUnread = items2.some(function (n) { return String(n.postId) === String(pid) && n.unread; });
+      if (itemUnread) {
+        S.notif.items = items2.map(function (n) {
+          if (String(n.postId) === String(pid)) { var c = {}; for (var k in n) c[k] = n[k]; c.unread = false; return c; }
+          return n;
+        });
+        S.notif.unread = Math.max(0, ((S.notif && S.notif.unread) || 0) - 1);
+        api('apiNotificationsRead', S.session).catch(function () {});
+        updateBell();
+      }
+      gotoPost(pid);
+      return;
+    }
     if (act === 'open-updates') { openUpdates(); return; }
     if (act === 'digest-run') { digestRun(); return; }
     if (act === 'digest-week') { S.digest.weekKey = v; renderFeed(); return; }
@@ -4186,7 +4360,7 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
   }
 
   function onKey(e) {
-    if (e.key === 'Escape') { if (S.menu) { closeMenu(); } closeModal(); return; }
+    if (e.key === 'Escape') { if (S.menu) { closeMenu(); } closeNotifDrawer(); closeModal(); return; }
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       var draftEl = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-draft');
       if (draftEl) { e.preventDefault(); sendComment(draftEl); }
@@ -5277,13 +5451,22 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
       if (Object.keys(S.typing).length) return;
       if (S.busy.post || S.busy.comment) return;
       if (Object.keys(S.debate).some(function (k) { return S.debate[k].running; })) return;
+      var prevUnread = (S.notif && S.notif.unread) || 0;
+      var prevItemIds = ((S.notif && S.notif.items) || []).map(function (n) { return n.id || n.postId; });
       api('apiFeed', S.session).then(function (res) {
         if (!res || !res.ok) return;
-        var nextUnread = (res.feed && res.feed.notifications) ? (res.feed.notifications.unread || 0) : ((S.notif && S.notif.unread) || 0);
-        if (feedSig(res.feed) === feedSig({ posts: S.posts }) && nextUnread === ((S.notif && S.notif.unread) || 0)) return;
+        var nextUnread = (res.feed && res.feed.notifications) ? (res.feed.notifications.unread || 0) : prevUnread;
+        if (feedSig(res.feed) === feedSig({ posts: S.posts }) && nextUnread === prevUnread) return;
         var hadFocus = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-draft');
         applyFeed(res.feed);
-        renderLeft(); renderRight(); renderFeed(); updateBell();
+        renderLeft(); renderRight(); renderFeed(); updateBell(); reRenderNotifDrawer();
+        /* 새 알림 항목에 대해 Web Notification 발송 */
+        if (nextUnread > prevUnread && webNotifEnabled()) {
+          var newItems = ((S.notif && S.notif.items) || []).filter(function (n) {
+            return n.unread && prevItemIds.indexOf(n.id || n.postId) === -1;
+          });
+          newItems.slice(0, 3).forEach(function (n) { fireWebNotif(n); });
+        }
         if (hadFocus) { var again = $('[data-draft="' + hadFocus + '"]'); if (again) again.focus(); }
       }).catch(function () {});
     }, 30000);
