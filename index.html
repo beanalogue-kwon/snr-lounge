@@ -1312,6 +1312,136 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
   .cmt-form .mic-btn{width:34px;height:34px}
 }
 
+/* ============================================================ 피드·스레드 가독성 (v1.7.1, 2026-12-10)
+ * Threads/Slack 처럼 — 작성자 신원을 또렷한 두 줄로, 글과 답글을 확실히 나누고,
+ * 답글은 접었다 펼 수 있게, 모바일 버튼은 44px 이상 손가락 크기로.
+ * 기능(봇·픽셀아트·PWA·노션·극장)은 그대로 두고 배치와 간격만 다듬는다. */
+
+/* 작성자 줄: 이름(1줄) + 시간·채널(2줄) */
+.who-meta{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:11px;color:var(--text-3);flex-wrap:wrap;min-width:0}
+.who-meta .dot{width:2px;height:2px;border-radius:50%;background:var(--text-3);opacity:.75;flex:none}
+.who-meta .ch-badge{font-size:10.5px;padding:1px 7px;background:var(--surface-2)}
+.who-meta .time{font-size:11px;color:var(--text-3)}
+.who-meta .edit-badge{line-height:1.5;padding:0 5px}
+
+/* 액션 줄 — 주 동작(반응·댓글·저장) / 보조 동작(읽기·노션·극장·봇) 묶음 */
+.post-actions{display:flex;align-items:center;gap:2px}
+.pa-main,.pa-sub{display:flex;align-items:center;gap:2px;min-width:0}
+.pa-sub{margin-left:2px}
+.lbl-s{display:none}
+.act.read .lbl-s{display:none}
+
+/* 스레드 머리 — 댓글 수 · 참여자 · 접기 */
+.thread{display:flex;flex-direction:column;gap:10px}
+.thread-head{
+  display:flex;align-items:center;gap:7px;width:100%;min-height:32px;padding:4px 7px;margin:0 0 -2px;
+  border-radius:10px;font-size:12.5px;color:var(--text-2);text-align:left;transition:background .15s,color .15s
+}
+.thread-head:hover{background:var(--surface-2);color:var(--text)}
+.thread-head:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.thread-head .th-ico{font-size:13px;line-height:1;flex:none}
+.thread-head b{font-size:12.5px;font-weight:680;color:var(--text);flex:none}
+.thread-head .th-who{font-size:11.5px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.thread-head .th-chev{margin-left:auto;flex:none;width:20px;height:20px;display:grid;place-items:center;color:var(--text-3);transition:transform .18s ease;font-size:10px}
+.thread.collapsed .thread-head .th-chev{transform:rotate(180deg)}
+.thread-list{display:flex;flex-direction:column;gap:12px}
+.thread.collapsed .thread-list{display:none}
+.thread-peek{
+  display:none;font-size:12px;line-height:1.5;color:var(--text-2);
+  padding:7px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.thread-peek b{font-weight:650;color:var(--text)}
+.thread.collapsed .thread-peek{display:block}
+
+/* 봇 댓글은 왼쪽에 얇은 민트 선 — 사람 답글과 한눈에 구분 */
+.cmt.bot{border-left:2px solid color-mix(in srgb,var(--accent-2) 55%,transparent);padding-left:7px;margin-left:-9px}
+
+/* 모바일: 답글을 카드로 나눠 긴 봇 토론도 읽기 쉽게 */
+@media (max-width:860px){
+  .thread{margin-left:0;padding-left:0;border-left:0;gap:8px}
+  .thread-head{
+    min-height:42px;padding:8px 10px;margin:0;background:var(--surface-2);border:1px solid var(--line);border-radius:12px
+  }
+  .thread-head b{font-size:13px}
+  .thread-head .th-who{font-size:11.5px}
+  .thread-list{gap:8px}
+  .cmt{
+    background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--line-2);
+    border-radius:12px;padding:9px 11px 10px;gap:8px
+  }
+  .cmt.bot{
+    border-left-color:color-mix(in srgb,var(--accent-2) 65%,transparent);margin-left:0;padding-left:11px;
+    background:color-mix(in srgb,var(--accent-soft) 55%,var(--surface-2))
+  }
+  .cmt-head b{font-size:13px}
+  .cmt-head .time{font-size:11px}
+  .cmt-text{font-size:14px;line-height:1.68;letter-spacing:-.1px}
+  .cmt-foot .mini{font-size:11.5px;padding:6px 9px;min-height:34px}
+  .cmt-form{margin-top:2px}
+  .cmt-form textarea{min-height:42px;font-size:14px;padding:10px 12px}
+  .cmt-send{width:44px;height:44px}
+  .cmt-form .mic-btn{width:40px;height:40px}
+  .thread-peek{font-size:12.5px;padding:9px 11px}
+  .debate-bar{margin-left:0}
+
+  /* 주 동작은 큼직한 한 줄, 보조 동작은 그 아래 작은 줄 */
+  .post-actions{flex-direction:column;align-items:stretch;gap:6px;margin-top:10px;padding-top:8px}
+  .pa-main{gap:6px}
+  .pa-main .act{
+    flex:1 1 0;justify-content:center;min-height:44px;gap:6px;font-size:13px;font-weight:600;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:12px;color:var(--text-2)
+  }
+  .pa-main .act:active{background:var(--surface-3)}
+  .pa-main .act svg{width:17px;height:17px}
+  .pa-main .act.react-btn .rx-emoji{font-size:17px}
+  .pa-main .act.liked{background:color-mix(in srgb,var(--rose) 10%,var(--surface-2));border-color:color-mix(in srgb,var(--rose) 26%,var(--line));color:var(--rose)}
+  .pa-main .act.marked{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 30%,var(--line))}
+  .pa-sub{gap:2px;margin-left:0;justify-content:space-between}
+  .pa-sub .act{flex:1 1 auto;justify-content:center;min-height:38px;font-size:11.5px;gap:5px;padding:0 6px;border-radius:10px;color:var(--text-2)}
+  .pa-sub .act:hover{background:var(--surface-2)}
+  .pa-sub .act .lbl{display:none}
+  .pa-sub .act .lbl-s{display:inline}
+  .pa-sub .act.notion .lbl-s,.pa-sub .act.theater .lbl-s{display:inline}
+
+  /* 글 카드 호흡 */
+  .post{padding:15px 15px 8px}
+  .post-body{font-size:15.5px;line-height:1.72;margin-top:9px}
+  .post-body .mention{padding:1px 4px}
+  .who-line b,.who-line .who-name{font-size:14.5px}
+  .who-meta{margin-top:4px;gap:8px;font-size:11.5px}
+  .who-meta .ch-badge{font-size:11px;padding:2px 8px}
+  .post-more{width:44px;height:44px;margin:-8px -8px -8px 0}
+  .who-line .who-name{padding:2px 0;min-height:26px}
+  .composer textarea{min-height:62px}
+
+  /* 하단 탭 — 7칸이 390px에서도 눌리는 크기로 */
+  .mobile-bar{padding:0 3px calc(2px + env(safe-area-inset-bottom,0px));height:calc(62px + env(safe-area-inset-bottom,0px))}
+  .mobile-bar button{flex:1 1 0;min-width:0;min-height:48px;padding:5px 1px;font-size:9.5px;letter-spacing:-.2px;gap:3px}
+  .mobile-bar .emoji{font-size:18px}
+
+  /* 헤더 — 좁은 화면에서는 이름표를 접어 검색창에 자리를 준다 */
+  .brand-text{display:none}
+  .header .search{min-width:120px}
+  .header .search input{height:36px;font-size:13px}
+}
+@media (max-width:600px){
+  .post-actions .act.notion .lbl,.post-actions .act.theater .lbl{display:none}
+}
+
+/* 화면 아래 글쓰기 버튼 — 피드를 내리다가 바로 쓰기 */
+.fab{display:none}
+@media (max-width:860px){
+  .fab{
+    position:fixed;right:16px;bottom:calc(62px + 16px + env(safe-area-inset-bottom,0px));z-index:75;
+    width:52px;height:52px;border-radius:50%;place-items:center;font-size:19px;line-height:1;
+    background:var(--slate);color:#F4F1E6;box-shadow:0 12px 26px -10px rgba(16,36,38,.85),0 2px 6px rgba(16,36,38,.18);
+    transform:translateY(10px) scale(.9);opacity:0;pointer-events:none;transition:transform .2s ease,opacity .2s ease
+  }
+  .fab.show{display:grid;transform:none;opacity:1;pointer-events:auto}
+  [data-theme="dark"] .fab{background:var(--accent);color:#08201E}
+}
+
   </style>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-180.png">
@@ -1320,7 +1450,7 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
 <body>
   <div id="root"></div>
   <script>
-    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.5.0"};
+    window.__BOOT__ = {"apiUrl": "https://script.google.com/macros/s/AKfycbx3MnoZklDOfpkfsQShgxAUxHc-J-IUWGdr8hcydgd6ycpClBzO5GKr1oOJlRRJBAZ0-Q/exec", "version": "1.7.1", "versionDate": "2026-12-10"};
   </script>
   <script>
 /* S&R Lounge — client */
@@ -1346,8 +1476,36 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
   };
 
   /* 업데이트·공지 탭과 하단 버전 표기에 쓰는 현재 버전(서버 CFG.VERSION). */
-  function appVersion() { return String((S.settings && S.settings.version) || '1.2.0'); }
-  function appVersionDate() { return String((S.settings && S.settings.versionDate) || '2026-12-02'); }
+  function appVersion() {
+    /* 서버 설정 버전이 뒤처져 있으면(배포는 됐는데 CFG.VERSION을 미처 못 올린 경우)
+       화면에 박혀 있는 BOOT.version을 쓴다 — 항상 더 높은 쪽을 보여 준다. */
+    var s = String((S.settings && S.settings.version) || '');
+    var b = String((window.__BOOT__ && window.__BOOT__.version) || '');
+    if (b && (!s || verCmp(b, s) > 0)) return b;
+    return s || '1.2.0';
+  }
+  function appVersionDate() {
+    var s = String((S.settings && S.settings.versionDate) || '');
+    var b = String((window.__BOOT__ && window.__BOOT__.versionDate) || '');
+    if (b && (!s || s < b)) return b;
+    return s || '2026-12-02';
+  }
+  function verNum(v) {
+    var p = String(v || '').split('.');
+    var out = [];
+    for (var i = 0; i < 3; i++) out.push(parseInt(p[i], 10) || 0);
+    return out;
+  }
+  function verCmp(a, b) {
+    var x = verNum(a), y = verNum(b);
+    for (var i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
+    return 0;
+  }
+  /* 좁은 화면(폰)인가 — 헤더 검색 안내문구를 짧게 쓴다. */
+  function narrowUI() {
+    try { return !!(window.matchMedia && window.matchMedia('(max-width:600px)').matches); }
+    catch (e) { return false; }
+  }
   function releaseList() {
     var r = (S.settings && S.settings.releases) || [];
     return r instanceof Array ? r : [];
@@ -1933,7 +2091,7 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
       '<header class="header"><div class="header-inner">' +
       '<div class="brand"><div class="brand-mark">S&amp;R</div><div class="brand-text"><b>S&amp;R Lounge</b><span>S&amp;R LAB · PRIVATE</span></div></div>' +
       '<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>' +
-      '<input id="searchInput" placeholder="라운지 검색 — 글·댓글·사람·#태그" autocomplete="off">' +
+      '<input id="searchInput" placeholder="' + esc(narrowUI() ? '검색' : '라운지 검색 — 글·댓글·사람·#태그') + '" autocomplete="off">' +
       micBtnHTML('search') + '</div>' +
       '<div class="header-actions">' +
       '<button class="icon-btn bell' + (unread ? ' has-unread' : '') + '" id="notifBtn" data-act="notif-open" title="알림 — 내 글의 새 댓글과 멘션" aria-label="알림' + (unread ? ' ' + unread + '건 읽지 않음' : '') + '">' + bellIcon() +
@@ -1961,6 +2119,7 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
       '<b class="af-ver">v' + esc(appVersion()) + '</b><span class="af-dot">·</span><span class="af-date">' + esc(appVersionDate()) + '</span>' +
       '<span class="af-lab">S&amp;R Lab</span></footer>' +
       '<div class="mobile-bar" id="mobileBar"></div>' +
+      '<button class="fab" id="fabCompose" data-act="fab-compose" title="새 글 쓰기" aria-label="새 글 쓰기">✏️</button>' +
       '<div class="toasts" id="toasts"></div>' +
       '<div id="notifDrawerRoot"></div>' +
       '<div id="modalRoot"></div>';
@@ -1971,6 +2130,7 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
     var fi = $('#feedSearchInput');
     if (fi) { fi.value = S.query; }
     setupComposer();
+    setupFab();
     stageInit();
     syncMainView();
   }
@@ -1998,7 +2158,7 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
    */
   /* 캐시 버스터 — 스프라이트 PNG를 갈아 끼운 배포(2026-12-01 좌우 방향 통일)를 설치형 앱이 아닌
    * 일반 브라우저 탭에서도 바로 보이게 한다. GitHub Pages가 assets에 max-age=600을 주기 때문. */
-  var ASSET_V = '?v=20261201';
+  var ASSET_V = '?v=20261210';
   var SPRITE = {
     profi: 'assets/bot-profi.png' + ASSET_V,
     spark: 'assets/bot-spark.png' + ASSET_V,
@@ -2926,7 +3086,7 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
     return '' +
       '<section class="composer" id="composer">' +
       '<div class="composer-top">' + avatar(S.user.nickname) +
-      '<div class="ta-wrap"><textarea id="postBody" rows="2" maxlength="8000" placeholder="연구실에 나누고 싶은 이야기를 적어 보세요. @프로피 처럼 봇을 부를 수 있어요."></textarea>' +
+      '<div class="ta-wrap"><textarea id="postBody" rows="2" maxlength="8000" placeholder="' + esc(narrowUI() ? '연구실에 나눌 이야기를 적어 보세요 (@프로피 호출)' : '연구실에 나누고 싶은 이야기를 적어 보세요. @프로피 처럼 봇을 부를 수 있어요.') + '"></textarea>' +
       micBtnHTML('post') + '</div></div>' +
       '<div class="composer-channels">' + chips + '</div>' +
       '<p class="notice">⚠️ ' + esc(S.settings.notice || '') + '</p>' +
@@ -2956,6 +3116,26 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
   function autoGrow(ta) {
     ta.style.height = 'auto';
     ta.style.height = Math.min(340, Math.max(58, ta.scrollHeight)) + 'px';
+  }
+
+  /* 모바일 화면 아래 ✏️ 버튼 — 글쓰기 창으로 바로 데려간다. */
+  function focusComposer() {
+    var box = $('#composer');
+    if (box) {
+      if (box.classList.contains('hidden')) { S.filter = 'all'; renderFeed(); renderMobile(); syncMainView(); }
+      try { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    }
+    setTimeout(function () { var ta = $('#postBody'); if (ta) ta.focus(); }, 320);
+  }
+  function setupFab() {
+    var fab = $('#fabCompose');
+    if (!fab) return;
+    var tick = function () {
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      fab.classList.toggle('show', y > 420);
+    };
+    tick();
+    window.addEventListener('scroll', tick, { passive: true });
   }
 
   function renderLeft() {
@@ -3963,6 +4143,16 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
     var bodyHTML = editing
       ? editBoxHTML(p)
       : '<div class="post-body">' + fmtBody(p.body) + '</div>';
+    /* 스레드 — 댓글이 있으면 먼저 접히지 않은 상태로 열고, 머리를 눌러 접는다. */
+    var threadOpen = comments.length ? (S.openThreads[p.id] !== false) : !!open;
+    if (typingHTML || debateBar) threadOpen = true;
+    var threadHTML = (comments.length || open || typingHTML || debateBar)
+      ? '<div class="thread' + (threadOpen ? '' : ' collapsed') + '" data-thread="' + esc(p.id) + '">' +
+        (comments.length ? threadHeadHTML(p, comments) : '') +
+        (comments.length && !threadOpen ? threadPeekHTML(comments) : '') +
+        '<div class="thread-list">' + cmts + typingHTML + commentFormHTML(p) + debateBar + '</div>' +
+        '</div>'
+      : '';
     return '' +
       '<article class="post' + (pending ? ' pending' : '') + (p.failed ? ' failed' : '') + (pinned ? ' pinned' : '') + '" data-post="' + esc(p.id) + '">' +
       '<div class="post-head">' + ava +
@@ -3970,9 +4160,12 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
       '<button class="who-name" data-act="member" data-v="' + esc(p.authorName) + '" title="' + esc(p.authorName) + ' 프로필·한 줄 소개">' + esc(p.authorName) + '</button>' +
       (botAuthor ? '<span class="botbadge">BOT</span>' : (p.authorRole ? '<span class="role">' + esc(p.authorRole) + '</span>' : '')) +
       (pinned ? '<span class="pin-badge" title="상단 고정된 중요 공지">📌 고정</span>' : '') +
+      '</div>' +
+      '<div class="who-meta">' +
       '<span class="time" title="' + esc(fullTime(p.createdAt)) + '">' + timeAgo(p.createdAt) + '</span>' +
-      editBadge +
+      '<span class="dot" aria-hidden="true"></span>' +
       '<span class="ch-badge">' + esc((ch.emoji || '') + ' ' + (ch.label || p.channel)) + '</span>' +
+      editBadge +
       '</div></div>' +
       (pending ? '<span class="time">전송 중…</span>' : '') +
       moreMenuHTML(p, canEdit && !editing, canDelete && !editing, canPin) +
@@ -3983,16 +4176,44 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
         (atts ? '<div class="atts' + (hasImg ? ' imgs' : '') + '">' + atts + '</div>' : '')) +
       sumHTML +
       '<div class="post-actions">' +
+      '<div class="pa-main">' +
       reactBtn +
-      '<button class="act" data-act="comment-toggle" data-id="' + esc(p.id) + '" title="댓글">' + chatIcon() + '<span>' + (p.commentCount || 0) + '</span></button>' +
+      '<button class="act" data-act="comment-toggle" data-id="' + esc(p.id) + '" title="댓글 쓰기">' + chatIcon() + '<span>' + (p.commentCount || 0) + '</span></button>' +
       '<button class="act' + (marked ? ' marked' : '') + '" data-act="bookmark" data-id="' + esc(p.id) + '" title="북마크">' + bookmarkIcon() + '</button>' +
-      '<button class="act' + (typeof SAY !== 'undefined' && SAY.id === String(p.id) ? ' on' : '') + '" data-act="read" data-id="' + esc(p.id) + '" title="글 읽어주기">🔊</button>' +
-      '<button class="act notion" data-act="idea-save" data-id="' + esc(p.id) + '" title="Gemini로 정리해 노션 아이디어 뱅크에 저장">📌 <span class="lbl">노션 아이디어</span></button>' +
-      ((p.comments || []).length ? '<button class="act theater" data-act="theater" data-id="' + esc(p.id) + '" title="이 글의 봇 대화를 라운지에서 미니 극장처럼 재연합니다">🎬 <span class="lbl">라운지에서 보기</span><span class="lbl-s">라운지</span></button>' : '') +
-      '<button class="act' + (S.debate[p.id] && S.debate[p.id].running ? ' on' : '') + '" data-act="debate" data-id="' + esc(p.id) + '" title="봇들끼리 대화를 이어갑니다">🤖 봇 토론</button>' +
       '</div>' +
-      ((comments.length || open || typingHTML || debateBar) ? '<div class="thread">' + cmts + typingHTML + commentFormHTML(p) + debateBar + '</div>' : '') +
+      '<div class="pa-sub">' +
+      '<button class="act read' + (typeof SAY !== 'undefined' && SAY.id === String(p.id) ? ' on' : '') + '" data-act="read" data-id="' + esc(p.id) + '" title="글 읽어주기">🔊<span class="lbl-s">읽기</span></button>' +
+      '<button class="act notion" data-act="idea-save" data-id="' + esc(p.id) + '" title="Gemini로 정리해 노션 아이디어 뱅크에 저장">📌 <span class="lbl">노션 아이디어</span><span class="lbl-s">노션</span></button>' +
+      ((p.comments || []).length ? '<button class="act theater" data-act="theater" data-id="' + esc(p.id) + '" title="이 글의 봇 대화를 라운지에서 미니 극장처럼 재연합니다">🎬 <span class="lbl">라운지에서 보기</span><span class="lbl-s">극장</span></button>' : '') +
+      '<button class="act' + (S.debate[p.id] && S.debate[p.id].running ? ' on' : '') + '" data-act="debate" data-id="' + esc(p.id) + '" title="봇들끼리 대화를 이어갑니다">🤖 <span class="lbl">봇 토론</span><span class="lbl-s">봇토론</span></button>' +
+      '</div>' +
+      '</div>' +
+      threadHTML +
       '</article>';
+  }
+
+  /* 스레드 머리 — 댓글 수·참여자·접기. 누르면 답글이 접히거나 펼쳐진다. */
+  function threadWho(comments) {
+    var seen = [], names = [];
+    comments.forEach(function (c) {
+      var n = String(c.authorName || '');
+      if (n && seen.indexOf(n) < 0) { seen.push(n); names.push(n); }
+    });
+    if (names.length <= 2) return names.join(' · ');
+    return names.slice(0, 2).join(' · ') + ' 외 ' + (names.length - 2) + '명';
+  }
+  function threadHeadHTML(p, comments) {
+    var open = S.openThreads[p.id] !== false;
+    return '<button class="thread-head" data-act="thread" data-id="' + esc(p.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '" title="답글 접기·펼치기">' +
+      '<span class="th-ico">💬</span><b>댓글 ' + comments.length + '</b>' +
+      '<span class="th-who">' + esc(threadWho(comments)) + '</span>' +
+      '<span class="th-chev" aria-hidden="true">▲</span></button>';
+  }
+  function threadPeekHTML(comments) {
+    var last = comments[comments.length - 1] || {};
+    var body = String(last.body || '').replace(/\s+/g, ' ').trim();
+    if (body.length > 60) body = body.slice(0, 60) + '…';
+    return '<div class="thread-peek"><b>' + esc(last.authorName || '') + '</b> · ' + esc(body) + '</div>';
   }
 
   /* 헤더 우측 상단 ⋮ 더보기 메뉴 — 수정·삭제 권한이 있거나 관리자(고정)일 때 + 누구나 아이디어 저장 */
@@ -4065,7 +4286,7 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
       ? '<div class="ava bot sm" style="color:' + (bot ? bot.color : 'var(--accent)') + '">' + (bot ? bot.emoji : '🤖') + '</div>'
       : '<div class="ava sm" style="background:' + colorOf(c.authorName) + '">' + esc(initials(c.authorName)) + '</div>';
     var canDel = (c.mine || S.isAdmin) && String(c.id).indexOf('tmp') !== 0;
-    return '<div class="cmt">' + ava +
+    return '<div class="cmt' + (c.isBot ? ' bot' : '') + '">' + ava +
       '<div class="cmt-body"><div class="cmt-head"><b>' + esc(c.authorName) + '</b>' +
       (c.isBot ? '<span class="botbadge">BOT</span>' : (c.authorRole ? '<span class="role">' + esc(c.authorRole) + '</span>' : '')) +
       '<span class="time">' + timeAgo(c.createdAt) + '</span>' +
@@ -4079,7 +4300,7 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
     // 댓글창은 항상 열어 둔다(작은 랩에서 바로 대화가 이어지도록)
     var draft = S.drafts[p.id] || '';
     return '<div class="cmt-form">' +
-      '<textarea data-draft="' + esc(p.id) + '" rows="1" maxlength="2000" placeholder="' + esc(S.user.nickname) + '님의 댓글… (@프로피 로 봇 호출)">' + esc(draft) + '</textarea>' +
+      '<textarea data-draft="' + esc(p.id) + '" rows="1" maxlength="2000" placeholder="' + esc(narrowUI() ? '댓글… (@프로피 호출)' : S.user.nickname + '님의 댓글… (@프로피 로 봇 호출)') + '">' + esc(draft) + '</textarea>' +
       micBtnHTML('cmt:' + p.id) +
       '<button class="cmt-send" data-act="comment-send" data-id="' + esc(p.id) + '" title="댓글 등록">' + sendIcon() + '</button>' +
       '</div>';
@@ -4316,13 +4537,30 @@ textarea.listening{border-color:var(--rose)!important;box-shadow:0 0 0 3px rgba(
     if (act === 'bookmark') { toggleBookmark(id); return; }
     if (act === 'read') { speakPost(findPost(id)); return; }
     if (act === 'comment-toggle') {
-      var ta = $('#postBody');
-      S.openThreads[id] = !S.openThreads[id];
-      renderFeed();
-      var box = $('[data-draft="' + id + '"]');
-      if (box) box.focus();
+      /* 댓글 버튼 — 접혀 있으면 펼치고(만화 보기에서는 답글창을 열고), 바로 답글창으로 데려간다. */
+      if (S.openThreads[id] !== true) { S.openThreads[id] = true; renderFeed(); }
+      setTimeout(function () {
+        var box = $('[data-draft="' + id + '"]');
+        if (!box) return;
+        try { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+        box.focus();
+      }, 40);
       return;
     }
+    if (act === 'thread') {
+      /* 스레드 머리 — 답글 접기/펼치기 */
+      var wasOpen = S.openThreads[id] !== false;
+      S.openThreads[id] = !wasOpen;
+      renderFeed();
+      if (!wasOpen) {
+        setTimeout(function () {
+          var art = document.querySelector('[data-post="' + id + '"]');
+          if (art) { try { art.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }
+        }, 30);
+      }
+      return;
+    }
+    if (act === 'fab-compose') { focusComposer(); return; }
     if (act === 'comment-send') { sendComment(id); return; }
     if (act === 'debate') { startDebate(id); return; }
     if (act === 'stop-debate') { stopDebate(id); return; }
